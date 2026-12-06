@@ -188,7 +188,7 @@ pnpm dlx vercel --yes
 
 ## Authorship & Attribution
 
-- The project code was written entirely by the project team, with AI assistance.
+- The project code was written entirely by the project lead with AI assistance.
 - Team members contributed additionally to reports, analysis, and recommendations.
 
 ## License
