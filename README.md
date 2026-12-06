@@ -1,33 +1,47 @@
 # IE Capstone Project: Deep Learning for Supply Chain Forecasting
 
-## Project Overview
+## Problem Statement
 
-This repository contains the code, data, and documentation for the Industrial Engineering Capstone Project: **"A Comparative Analysis of Classical and Deep Learning Forecasting for Supply Chain Inventory Optimization."**
+Accurate retail demand forecasting is a core challenge in supply chain operations. In highly intermittent (zero-inflated) retail data such as the Kaggle M5 Forecasting Accuracy dataset, traditional statistical models break down, while standard deep learning models (LSTM) suffer from the "sparsity penalty" — they predict fractional "safe mean" values during zero-demand periods, inflating holding costs.
 
-The project evaluates classical, machine learning, and deep learning forecasting methods on the Kaggle M5 Forecasting Accuracy dataset (Walmart retail data) and quantifies their financial impact through a (Q, r) inventory optimization simulation. A Next.js Decision Support System (DSS) operationalizes the results.
+This project compares classical, machine learning, and deep learning forecasting models on the M5 dataset and converts forecast accuracy into financial impact through a (Q, r) inventory optimization simulation, operationalized in a Next.js Decision Support System.
 
-**Status: ✅ COMPLETED** — Final report, defense presentation, and deployment-ready frontend are included.
+## System Architecture
 
-### Key Objectives
+The project is a hybrid monorepo:
 
-1. **Forecasting:** Benchmark 10+ competing models across three tiers of complexity:
-   - **Classical:** Naive, SMA, WMA, SES, Holt Linear, Holt-Winters, ETS.
-   - **Machine Learning:** LightGBM, XGBoost, Prophet, ARIMA / AutoARIMA.
-   - **Deep Learning:** LSTM (log-transform) and DeepAR — including the solution to the sparsity penalty.
-2. **Optimization:** Drive a theoretical inventory policy (Reorder Point, Safety Stock) using the forecasts.
-3. **Comparison:** Quantify the financial impact ($) of model accuracy:
-   - **Champion: LightGBM** — +19.5% cost savings ($125k).
-   - **Deep Learning Breakthrough:** DeepAR handles zero-inflated demand via a Negative Binomial likelihood.
-   - **Multi-store Validation:** Models tested across CA_1, CA_2, CA_3.
+- **Backend (`backend/`)** — Python data-science pipeline: Polars ETL, feature engineering, model training (LightGBM, LSTM, DeepAR), recursive inference to prevent data leakage, benchmarking, and (Q, r) inventory cost simulation.
+- **Frontend (`frontend/`)** — Next.js 16 (App Router) Decision Support System with multi-page navigation (Dashboard, Sensitivity Analysis, Benchmark Results, Model Comparison, About).
+- **Docs (`docs/`)** — Blueprint, dataset overview, final reports, plans, and defense materials.
+- **Deployment** — The frontend is configured for Vercel (see `frontend/vercel.json`).
+
+Large data files (`backend/data/`), model weights (`*.pt`, `*.pkl`), and generated results are excluded from Git via `.gitignore`.
+
+## Benchmark Results Table
+
+| Model | RMSE | Total Logistics Cost | Savings vs. Naive |
+| --- | --- | --- | --- |
+| **Naive** | 2.86 | $640,703 | Baseline |
+| **LightGBM** | 1.96 | $515,513 | +19.5% |
+| **DeepAR** | 2.15 | $272,000 | +61.6% |
+| **LSTM** | 3.58 | $1,475,249 | -108.5% |
+
+Full benchmark reports: [benchmark_report.md](./backend/reports/summaries/benchmark_report.md), [optimization-results_lstm-lgbm.md](./backend/reports/summaries/optimization-results_lstm-lgbm.md).
+
+## Key Findings
+
+1. **LightGBM is the overall champion** — best balance of accuracy and financial impact (+19.5% cost savings, ~$125k vs naive).
+2. **DeepAR solved the sparsity penalty** — its Negative Binomial likelihood handles zero-inflated demand, reducing total cost by more than 61% in the extreme Critical Ratio scenario.
+3. **Standard LSTM underperformed financially** — the sparsity penalty caused constant fractional forecasts, inflating holding costs.
+4. **Recursive inference prevented data leakage**, making the operational cost simulation realistic.
+5. **The DSS lets decision-makers re-optimize model choice via the Newsvendor Critical Ratio** (stockout vs holding cost).
 
 ## Repository Structure
-
-This is a **hybrid monorepo** containing a Python data-science backend and a Next.js frontend application.
 
 ```
 ie-capstone-m5/
 ├── backend/                  # Python backend (data pipeline, training, validation)
-│   ├── src/                  # Core Python modules (data, features, models, config, utils)
+│   ├── src/                  # Core Python modules (data, features, models, config, utils, metrics)
 │   ├── scripts/              # Executable pipeline scripts (data prep, training, prediction, optimization)
 │   ├── notebooks/            # Jupyter notebooks for EDA and prototyping
 │   ├── testing/              # Pipeline output validation scripts
@@ -51,144 +65,38 @@ ie-capstone-m5/
 - **OS:** macOS, Linux, or Windows
 - **Package Managers:** mamba (or conda) for Python, pnpm for Node.js
 - **Git:** Version control
-- **Kaggle API key:** For downloading the M5 dataset (optional; data can also be sourced from `backend/data/raw/`)
+- **Kaggle API key:** For downloading the M5 dataset (optional)
 
 ### 1. Python Environment Setup (Backend)
 
-We use a dedicated **Mamba/Conda** environment for reproducibility.
-
 ```bash
-# From the project root
 cd backend
-
-# Create and activate the environment
 mamba create -n capstone python=3.10
 mamba activate capstone
-
-# Install dependencies
 mamba install pytorch torchvision torchaudio -c pytorch
 mamba install -c conda-forge jupyterlab numpy scikit-learn polars matplotlib seaborn lightgbm fastapi uvicorn statsmodels prophet xgboost
-
-# Download the M5 dataset (requires Kaggle API key)
-# kaggle competitions download -c m5-forecasting-accuracy
 ```
 
 ### 2. Frontend Setup (Decision Support System)
 
 ```bash
-# From the project root
 cd frontend
-
-# Install dependencies
 pnpm install
-
-# Run the development server
 pnpm dev
 ```
 
-Open http://localhost:3002 to access the DSS.
-
-**Available pages:**
-- **Dashboard** (`/`): Main forecasting interface with SKU selection and inventory simulation
-- **Sensitivity Analysis** (`/sensitivity`): Interactive What-If scenario analysis
-- **Benchmark Results** (`/benchmark`): Comprehensive model performance comparison
-- **Model Comparison** (`/comparison`): Detailed analysis of algorithms and use cases
-- **About** (`/about`): Executive summary and key outcomes
-
-## Methodology & Results
-
-### Data Processing
-
-- **Polars:** Used for high-performance data manipulation (the dataset has ~59M rows).
-- **Feature Engineering:** Lags, rolling windows, and categorical encoding of calendar events.
-- **Recursive Inference:** Multi-horizon forecasts are generated day-by-day to prevent data leakage.
-
-### Modeling (The "Drag Race")
-
-Ten-plus models were benchmarked across three tiers:
-
-1. **Tier 1 (Classical):** Naive, SMA, WMA, SES, Holt Linear, Holt-Winters, ETS.
-2. **Tier 2 (ML Baselines):** XGBoost, Random Forest, Prophet, ARIMA / AutoARIMA.
-3. **Tier 3 (Deep Learning):**
-   - **LightGBM:** Overall accuracy & financial champion (+19.5% savings).
-   - **DeepAR:** Probabilistic model with Negative Binomial likelihood; addresses the sparsity penalty.
-   - **LSTM (log-transform):** Handles zero-inflation via log(x+1).
-
-### Optimization Results (Validated)
-
-Inventory was simulated for 3,049 items over 28 days:
-
-- **Baseline Cost (Naive):** $640,703
-- **LightGBM Cost:** $515,513 → **+19.5% savings ($125k)**
-- **DeepAR Cost:** **$272,000** → **+61.6% savings** (extreme CR scenario)
-- **Multi-store Validation:** Models tested across CA_1, CA_2, CA_3 (RMSE range: 1.96–2.65)
-
-### Visualization: Decision Support System
-
-- **Next.js 16 (App Router):** Multi-page dashboard with sidebar navigation.
-- **Interactive Components:** SKU selection, real-time inventory simulation, What-If analysis.
-- **Advanced Analytics:** Sensitivity analysis, cost impact visualization, model comparison.
-- **Recharts / D3:** For plotting forecast curves, confidence intervals, and performance metrics.
-- **Tailwind CSS:** For responsive, professional styling.
-- **SHAP:** Feature importance to explain model behavior.
-
-## Project Timeline & Status
-
-- **Phase I (IE4197) — COMPLETED:** Benchmarking framework, LightGBM champion, preliminary dashboard.
-- **Phase II (IE4198) — COMPLETED:** DeepAR, Multi-Page DSS, Multi-Store Validation, SHAP explainability.
-- **Phase III (Final Report) — COMPLETED:** Final report, defense presentation, and Vercel deployment.
-
-## Team Members
-
-- **AI & Software Lead:** Hakan İspir (Architecture, PyTorch, Pipeline, Frontend)
-- **Optimization & Reporting Lead:** Boran Turan (Inventory Policy, Cost Analysis)
-- **IE Analyst:** Ali Kahya (Classical Forecasting, EDA)
-
-## Deployment on Vercel
-
-The frontend is a standard Next.js app and can be deployed on Vercel:
-
-1. Go to [vercel.com/new](https://vercel.com/new) and import this repository.
-2. Set the **Root Directory** to `frontend`.
-3. Click **Deploy**.
-
-A `vercel.json` is included in the `frontend/` directory for explicit configuration. Alternatively, install the Vercel CLI:
-
-```bash
-cd frontend
-pnpm dlx vercel --yes
-```
+Open http://localhost:3002 to access the DSS. Available pages: Dashboard (`/`), Sensitivity Analysis (`/sensitivity`), Benchmark Results (`/benchmark`), Model Comparison (`/comparison`), and About (`/about`).
 
 ## Documentation
 
-### Project Documentation
-
-- [Blueprint](./docs/Blueprint-M5-Capstone.md)
-- [Dataset Overview](./docs/dataset-overview.md)
-- [Update Plan](./docs/UPDATE_PLAN.md)
-- [Kaggle Competition Info](./KAGGLE.md)
-
-### Final Reports
-
-- [IE4198 Final Report](./docs/ie4198/IE4198%20-%20Final%20Report.md)
-- [IE4198 Midterm Progress Report](./docs/ie4198/IE4198%20Midterm%20Progress%20Report.md)
-- [IE4197 Final Report](./docs/ie4197/IE4197%20-%20Final%20Report.md)
-
-### Benchmark & Optimization
-
-- [Benchmark Report](./backend/reports/summaries/benchmark_report.md)
-- [Optimization Results](./backend/reports/summaries/optimization-results_lstm-lgbm.md)
-- [Algorithm Comparison Plan](./backend/reports/summaries/algorithm-plan.md)
-
-### Defense Materials
-
-- [Defense QA Cheatsheet](./docs/ie4198/Defense_QA_Cheatsheet.md)
-- [Presentation Script](./docs/ie4198/presentation_script.md)
-- [IE4198 Final Presentation](./docs/ie4198/IE4198%20-%20Final%20Presentation.md)
+- Project Documentation: [Blueprint](./docs/Blueprint-M5-Capstone.md), [Dataset Overview](./docs/dataset-overview.md), [Update Plan](./docs/UPDATE_PLAN.md), [Kaggle Info](./KAGGLE.md)
+- Final Reports: [IE4198 Final Report](./docs/ie4198/IE4198%20-%20Final%20Report.md), [IE4198 Midterm Progress Report](./docs/ie4198/IE4198%20Midterm%20Progress%20Report.md), [IE4197 Final Report](./docs/ie4197/IE4197%20-%20Final%20Report.md)
+- Benchmark & Optimization: [Benchmark Report](./backend/reports/summaries/benchmark_report.md), [Optimization Results](./backend/reports/summaries/optimization-results_lstm-lgbm.md)
+- Defense Materials: [Defense QA Cheatsheet](./docs/ie4198/Defense_QA_Cheatsheet.md), [Presentation Script](./docs/ie4198/presentation_script.md)
 
 ## Authorship & Attribution
 
-- The project code was written entirely by the project lead with AI assistance.
+- The project code was written entirely by the project team with AI assistance.
 - Team members contributed additionally to reports, analysis, and recommendations.
 
 ## License

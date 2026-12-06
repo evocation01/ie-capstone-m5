@@ -30,9 +30,9 @@ All repository-hygiene, documentation, and deployment tasks are complete.
 
 ## #A. Quick Technical & Repo Upgrades 💻
 
-- [ ] Clean Up the README (1–2 hours): Remove "Midterm Status / Phase III Upcoming" labels since you have graduated. Replace heavy emojis with a clean academic structure: Problem Statement → System Architecture Diagram → Benchmark Results Table → Key Findings.
+- [x] Clean Up the README (1–2 hours): Remove "Midterm Status / Phase III Upcoming" labels since you have graduated. Replace heavy emojis with a clean academic structure: Problem Statement → System Architecture Diagram → Benchmark Results Table → Key Findings.
 
-- [ ] Upgrade the Metric & Math Rigor (1 weekend): Add Quantile Loss (Pinball Loss) or WRMSSE (the official M5 metric) alongside RMSE, and explicitly show how your predicted error variance feeds into the $(R, Q)$ safety stock formula.
+- [x] Upgrade the Metric & Math Rigor (1 weekend): Add Quantile Loss (Pinball Loss) or WRMSSE (the official M5 metric) alongside RMSE, and explicitly show how your predicted error variance feeds into the $(R, Q)$ safety stock formula.
 
 - [ ] Add a "Resilience / Anomaly" Angle (Optional, 1 weekend): Add a lightweight simulation tab or notebook testing adversarial shocks / data poisoning (e.g., what happens to inventory costs if a cyberattack corrupts 5% of SKU demand telemetry?).
 
