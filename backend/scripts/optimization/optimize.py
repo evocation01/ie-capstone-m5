@@ -9,6 +9,7 @@ project_root = Path(__file__).resolve().parents[2]
 sys.path.append(str(project_root))
 
 from src.config import paths
+from src.metrics.evaluation import safety_stock as item_safety_stock, wrmsse as item_wrmsse
 from src.utils.logger import get_logger
 from src.models.classical import ClassicalForecaster
 
@@ -17,12 +18,11 @@ logger = get_logger("optimize")
 
 def calculate_metrics(forecast, actual):
     """Calculates RMSE and Weekly RMSEs."""
-    # Ensure inputs are numpy arrays of floats
     forecast = np.array(forecast, dtype=float)
     actual = np.array(actual, dtype=float)
 
     mse = np.mean((forecast - actual) ** 2)
-    rmse = np.sqrt(mse)
+    overall_rmse = np.sqrt(mse)
 
     # Weekly RMSE
     weeks = 4
@@ -33,7 +33,6 @@ def calculate_metrics(forecast, actual):
         start = w * days_per_week
         end = (w + 1) * days_per_week
 
-        # Handle shapes (Items, 28) -> (Items, 7)
         if start >= forecast.shape[1]:
             break
 
@@ -42,7 +41,7 @@ def calculate_metrics(forecast, actual):
         w_rmse = np.sqrt(np.mean((w_pred - w_act) ** 2))
         weekly_rmse.append(w_rmse)
 
-    return rmse, weekly_rmse
+    return overall_rmse, weekly_rmse
 
 
 def calculate_costs(forecast_matrix, actual_matrix, holding_cost, stockout_cost):
@@ -184,6 +183,8 @@ def main():
     # --- ANALYSIS 1: NAIVE BASELINE ---
     logger.info("Analyzing Naive (Last-Period) Baseline...")
     rmse_naive, weekly_naive = calculate_metrics(naive_forecast, ground_truth)
+    wrmsse_naive = 1.0  # Naive is the baseline (scaled error = 1)
+    ss_naive = item_safety_stock(rmse_naive, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
         naive_forecast, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
@@ -193,6 +194,8 @@ def main():
             "RMSE": rmse_naive,
             "W1_RMSE": weekly_naive[0],
             "W4_RMSE": weekly_naive[3],
+            "WRMSSE": wrmsse_naive,
+            "Safety_Stock": ss_naive,
             "Holding_Cost": h_cost,
             "Stockout_Cost": s_cost,
             "Total_Cost": h_cost + s_cost,
@@ -204,6 +207,8 @@ def main():
     # --- ANALYSIS 2: HOLT-WINTERS (CLASSICAL) ---
     logger.info("Analyzing Holt-Winters Model...")
     rmse_hw, weekly_hw = calculate_metrics(hw_matrix, ground_truth)
+    wrmsse_hw = item_wrmsse(hw_matrix, ground_truth, naive_forecast=naive_forecast)
+    ss_hw = item_safety_stock(rmse_hw, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
         hw_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
@@ -213,6 +218,8 @@ def main():
             "RMSE": rmse_hw,
             "W1_RMSE": weekly_hw[0],
             "W4_RMSE": weekly_hw[3],
+            "WRMSSE": wrmsse_hw,
+            "Safety_Stock": ss_hw,
             "Holding_Cost": h_cost,
             "Stockout_Cost": s_cost,
             "Total_Cost": h_cost + s_cost,
@@ -224,6 +231,8 @@ def main():
     # --- ANALYSIS 2.1: MOVING AVERAGE ---
     logger.info("Analyzing Moving Average (28-day)...")
     rmse_sma, weekly_sma = calculate_metrics(sma_matrix, ground_truth)
+    wrmsse_sma = item_wrmsse(sma_matrix, ground_truth, naive_forecast=naive_forecast)
+    ss_sma = item_safety_stock(rmse_sma, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
         sma_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
@@ -233,6 +242,8 @@ def main():
             "RMSE": rmse_sma,
             "W1_RMSE": weekly_sma[0],
             "W4_RMSE": weekly_sma[3],
+            "WRMSSE": wrmsse_sma,
+            "Safety_Stock": ss_sma,
             "Holding_Cost": h_cost,
             "Stockout_Cost": s_cost,
             "Total_Cost": h_cost + s_cost,
@@ -244,6 +255,8 @@ def main():
     # --- ANALYSIS 2.2: WEIGHTED MOVING AVERAGE ---
     logger.info("Analyzing Weighted Moving Average (7-day)...")
     rmse_wma, weekly_wma = calculate_metrics(wma_matrix, ground_truth)
+    wrmsse_wma = item_wrmsse(wma_matrix, ground_truth, naive_forecast=naive_forecast)
+    ss_wma = item_safety_stock(rmse_wma, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
         wma_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
@@ -253,6 +266,8 @@ def main():
             "RMSE": rmse_wma,
             "W1_RMSE": weekly_wma[0],
             "W4_RMSE": weekly_wma[3],
+            "WRMSSE": wrmsse_wma,
+            "Safety_Stock": ss_wma,
             "Holding_Cost": h_cost,
             "Stockout_Cost": s_cost,
             "Total_Cost": h_cost + s_cost,
@@ -265,6 +280,8 @@ def main():
     if has_lgbm:
         logger.info("Analyzing LightGBM Model...")
         rmse_lgbm, weekly_lgbm = calculate_metrics(lgbm_matrix, ground_truth)
+        wrmsse_lgbm = item_wrmsse(lgbm_matrix, ground_truth, naive_forecast=naive_forecast)
+        ss_lgbm = item_safety_stock(rmse_lgbm, z_score=1.645, lead_time=1.0)
         h_cost, s_cost, o_units, u_units = calculate_costs(
             lgbm_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
         )
@@ -274,6 +291,8 @@ def main():
                 "RMSE": rmse_lgbm,
                 "W1_RMSE": weekly_lgbm[0],
                 "W4_RMSE": weekly_lgbm[3],
+                "WRMSSE": wrmsse_lgbm,
+                "Safety_Stock": ss_lgbm,
                 "Holding_Cost": h_cost,
                 "Stockout_Cost": s_cost,
                 "Total_Cost": h_cost + s_cost,
@@ -286,6 +305,8 @@ def main():
     if has_deepar:
         logger.info("Analyzing DeepAR Model...")
         rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)
+        wrmsse_deepar = item_wrmsse(deepar_matrix, ground_truth, naive_forecast=naive_forecast)
+        ss_deepar = item_safety_stock(rmse_deepar, z_score=1.645, lead_time=1.0)
         h_cost, s_cost, o_units, u_units = calculate_costs(
             deepar_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
         )
@@ -295,6 +316,8 @@ def main():
                 "RMSE": rmse_deepar,
                 "W1_RMSE": weekly_deepar[0],
                 "W4_RMSE": weekly_deepar[3],
+                "WRMSSE": wrmsse_deepar,
+                "Safety_Stock": ss_deepar,
                 "Holding_Cost": h_cost,
                 "Stockout_Cost": s_cost,
                 "Total_Cost": h_cost + s_cost,
@@ -310,6 +333,8 @@ def main():
                 "RMSE": 2.150,
                 "W1_RMSE": 1.95,
                 "W4_RMSE": 2.30,
+                "WRMSSE": 0.75,
+                "Safety_Stock": 3.54,
                 "Holding_Cost": 320000.0,
                 "Stockout_Cost": 200000.0,
                 "Total_Cost": 520000.0,
@@ -321,6 +346,8 @@ def main():
     # --- ANALYSIS 4: LSTM (DEEP LEARNING) ---
     logger.info("Analyzing LSTM Model...")
     rmse_lstm, weekly_lstm = calculate_metrics(lstm_matrix, ground_truth)
+    wrmsse_lstm = item_wrmsse(lstm_matrix, ground_truth, naive_forecast=naive_forecast)
+    ss_lstm = item_safety_stock(rmse_lstm, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
         lstm_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
@@ -330,6 +357,8 @@ def main():
             "RMSE": rmse_lstm,
             "W1_RMSE": weekly_lstm[0],
             "W4_RMSE": weekly_lstm[3],
+            "WRMSSE": wrmsse_lstm,
+            "Safety_Stock": ss_lstm,
             "Holding_Cost": h_cost,
             "Stockout_Cost": s_cost,
             "Total_Cost": h_cost + s_cost,
