@@ -10,7 +10,6 @@ Thumbs.db
 
 # =========================
 # 2. Environment & Secrets
-# (CRITICAL: Never commit .env files with real keys)
 # =========================
 .env
 .env*.local
@@ -58,6 +57,7 @@ next-env.d.ts
 
 # Coverage testing
 coverage/
+htmlcov/
 
 # =========================
 # 5. Python / Machine Learning

@@ -490,7 +490,7 @@ export default function DashboardPage() {
                     <p className="text-sm text-purple-700 leading-relaxed">
                       <strong>Low Critical Ratio ({(cr*100).toFixed(1)}%):</strong> Holding inventory is more expensive than missing sales. 
                       Models that systematically <strong>under-forecast</strong> (like LSTM) artificially win because they refuse to hold stock, entirely avoiding the massive holding penalty. 
-                      This is a "Conservative" supply chain strategy.
+                      This is a &quot;Conservative&quot; supply chain strategy.
                     </p>
                   );
                 } else if (cr > 0.90) {
@@ -498,7 +498,7 @@ export default function DashboardPage() {
                     <p className="text-sm text-purple-700 leading-relaxed">
                       <strong>High Critical Ratio ({(cr*100).toFixed(1)}%):</strong> Stockouts are incredibly expensive (e.g. high-margin electronics). 
                       Models that systematically <strong>over-forecast</strong> (like DeepAR) gain an advantage because missing a sale is heavily penalized. 
-                      This is an "Aggressive" supply chain strategy.
+                      This is an &quot;Aggressive&quot; supply chain strategy.
                     </p>
                   );
                 } else {
