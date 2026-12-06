@@ -1,0 +1,9 @@
+# Vercel ignore for monorepo
+/backend
+/docs
+/lightning_logs
+*.md
+*.txt
+.gitignore
+LICENSE
+KAGGLE.md
