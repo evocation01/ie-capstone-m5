@@ -186,6 +186,11 @@ pnpm dlx vercel --yes
 - [Presentation Script](./docs/ie4198/presentation_script.md)
 - [IE4198 Final Presentation](./docs/ie4198/IE4198%20-%20Final%20Presentation.md)
 
+## Authorship & Attribution
+
+- The project code was written entirely by the project team, with AI assistance.
+- Team members contributed additionally to reports, analysis, and recommendations.
+
 ## License
 
 - Source code: [MIT](./LICENSE)
