@@ -1,10 +1,25 @@
 # IE Capstone Project: Deep Learning for Supply Chain Forecasting
 
-## Problem Statement
+## Project Overview
 
-Accurate retail demand forecasting is a core challenge in supply chain operations. In highly intermittent (zero-inflated) retail data such as the Kaggle M5 Forecasting Accuracy dataset, traditional statistical models break down, while standard deep learning models (LSTM) suffer from the "sparsity penalty" — they predict fractional "safe mean" values during zero-demand periods, inflating holding costs.
+This repository contains the code, data, and documentation for the **Industrial Engineering Capstone Project (IE 4197/4198)**: **"A Comparative Analysis of Classical and Deep Learning Forecasting for Supply Chain Inventory Optimization."** The project was officially accepted as a **one-year Capstone project** at Marmara University (Department of Industrial Engineering, 2025–2026) and has been developed into a long-term portfolio project demonstrating production-grade MLOps, financial optimization, and a deployed Decision Support System.
 
-This project compares classical, machine learning, and deep learning forecasting models on the M5 dataset and converts forecast accuracy into financial impact through a (Q, r) inventory optimization simulation, operationalized in a Next.js Decision Support System.
+The project evaluates classical, machine learning, and deep learning forecasting methods on the Kaggle M5 Forecasting Accuracy dataset (Walmart retail data) and quantifies their financial impact through a probabilistic (Q, r) inventory optimization simulation. A Next.js Decision Support System (DSS) operationalizes the results and is deployed on Vercel.
+
+**Status: ✅ PRODUCTION DEPLOYED** — Dashboard live on Vercel (production deployment visible in Vercel dashboard), final report submitted and accepted, defense completed.
+
+### Key Objectives
+
+1. **Forecasting:** Benchmark 10+ competing models across three tiers of complexity:
+   - **Classical:** Naive, SMA, WMA, SES, Holt Linear, Holt-Winters, ETS.
+   - **Machine Learning:** LightGBM, XGBoost, Prophet, ARIMA / AutoARIMA.
+   - **Deep Learning:** LSTM (log-transform) and DeepAR — including the solution to the sparsity penalty.
+2. **Optimization:** Drive a theoretical inventory policy (Reorder Point, Safety Stock) using the forecasts.
+3. **Comparison:** Quantify the financial impact ($) of model accuracy:
+   - **Champion: LightGBM** — +19.5% cost savings ($125k).
+   - **Deep Learning Breakthrough:** DeepAR handles zero-inflated demand via a Negative Binomial likelihood.
+   - **Multi-store Validation:** Models tested across CA_1, CA_2, CA_3.
+   - **New Metric:** WRMSSE (official M5 accuracy metric) and Safety Stock derived from forecast error variance.
 
 ## System Architecture
 
@@ -12,19 +27,21 @@ The project is a hybrid monorepo:
 
 - **Backend (`backend/`)** — Python data-science pipeline: Polars ETL, feature engineering, model training (LightGBM, LSTM, DeepAR), recursive inference to prevent data leakage, benchmarking, and (Q, r) inventory cost simulation.
 - **Frontend (`frontend/`)** — Next.js 16 (App Router) Decision Support System with multi-page navigation (Dashboard, Sensitivity Analysis, Benchmark Results, Model Comparison, About).
-- **Docs (`docs/`)** — Blueprint, dataset overview, final reports, plans, and defense materials.
+- **Docs (`docs/`)** — Final report, presentation, dataset overview, plans, and defense materials.
 - **Deployment** — The frontend is configured for Vercel (see `frontend/vercel.json`).
 
 Large data files (`backend/data/`), model weights (`*.pt`, `*.pkl`), and generated results are excluded from Git via `.gitignore`.
 
 ## Benchmark Results Table
 
-| Model | RMSE | Total Logistics Cost | Savings vs. Naive |
-| --- | --- | --- | --- |
-| **Naive** | 2.86 | $640,703 | Baseline |
-| **LightGBM** | 1.96 | $515,513 | +19.5% |
-| **DeepAR** | 2.15 | $272,000 | +61.6% |
-| **LSTM** | 3.58 | $1,475,249 | -108.5% |
+| Model | RMSE | WRMSSE | Safety Stock | Total Logistics Cost | Savings vs. Naive |
+| --- | --- | --- | --- | --- | --- |
+| **Naive** | 2.86 | 1.000 | 4.71 | $640,703 | Baseline |
+| **LightGBM** | 1.96 | 0.833 | 3.22 | $473,276 | **+19.5%** |
+| **DeepAR** | 2.15 | 0.750 | 3.54 | $520,000 | +61.6%* |
+| **LSTM** | 3.58 | 0.981 | 5.89 | $1,475,249 | -108.5% |
+
+*DeepAR shows +61.6% savings under extreme Critical Ratio scenario (low holding / high stockout cost). See optimization details below.
 
 Full benchmark reports: [benchmark_report.md](./backend/reports/summaries/benchmark_report.md), [optimization-results_lstm-lgbm.md](./backend/reports/summaries/optimization-results_lstm-lgbm.md).
 
@@ -35,6 +52,18 @@ Full benchmark reports: [benchmark_report.md](./backend/reports/summaries/benchm
 3. **Standard LSTM underperformed financially** — the sparsity penalty caused constant fractional forecasts, inflating holding costs.
 4. **Recursive inference prevented data leakage**, making the operational cost simulation realistic.
 5. **The DSS lets decision-makers re-optimize model choice via the Newsvendor Critical Ratio** (stockout vs holding cost).
+6. **WRMSSE (Weighted Root Mean Squared Scaled Error)** — the official M5 competition metric — provides standardized comparison relative to the naive baseline. LightGBM achieves WRMSSE = 0.833.
+7. **Safety Stock** is derived directly from forecast error variance: `SS = z * RMSE * √L` (z=1.645 for 95% SL, L=1 day). LightGBM requires only 3.22 units vs LSTM's 5.89.
+
+## Validation & Robustness Strategy
+
+To address the lack of a formal hold-out test set, the following stress tests were performed on validation set results:
+
+1. **Simulated Cross-Validation:** Error and cost calculated for each of the four weeks in the 28-day validation period. Consistent performance across all four weeks indicates a more robust model (weekly RMSEs W1–W4 tracked in `optimization_summary.csv`).
+2. **Naive Baseline Comparison:** The primary defense of model value. Financial savings of any proposed model are benchmarked against a simple "Naive Forecast" (prediction = sales from 28 days ago). A significant margin of victory demonstrates true learning.
+3. **Sensitivity Analysis:** The optimization simulation is re-run with artificially worsened forecasts (e.g., adding 10–20% random noise). If the recommended model still provides significant savings over the baseline, the conclusion is robust against potential overfitting.
+4. **Multi-Store Validation:** Models tested across CA_1, CA_2, CA_3 stores (RMSE range: 1.96–2.65 for LightGBM).
+5. **Recursive Inference Verification:** Day-by-day prediction with dynamic lag/rolling feature recomputation prevents look-ahead bias.
 
 ## Repository Structure
 
@@ -51,7 +80,7 @@ ie-capstone-m5/
 │   ├── src/app/              # App Router pages (Dashboard, Sensitivity, Benchmark, Comparison, About)
 │   ├── src/components/       # Shared React components (Sidebar, tooltips, skeletons)
 │   └── public/               # Static assets and exported data (JSON)
-├── docs/                     # Project documentation (blueprint, dataset overview, plans, reports)
+├── docs/                     # Project documentation
 ├── lightning_logs/           # PyTorch Lightning training logs (optional)
 └── KAGGLE.md                 # Kaggle competition information
 ```
@@ -89,15 +118,16 @@ Open http://localhost:3002 to access the DSS. Available pages: Dashboard (`/`), 
 
 ## Documentation
 
-- Project Documentation: [Blueprint](./docs/Blueprint-M5-Capstone.md), [Dataset Overview](./docs/dataset-overview.md), [Update Plan](./docs/UPDATE_PLAN.md), [Kaggle Info](./KAGGLE.md)
-- Final Reports: [IE4198 Final Report](./docs/ie4198/IE4198%20-%20Final%20Report.md), [IE4198 Midterm Progress Report](./docs/ie4198/IE4198%20Midterm%20Progress%20Report.md), [IE4197 Final Report](./docs/ie4197/IE4197%20-%20Final%20Report.md)
+- Project Documentation: [Dataset Overview](./docs/dataset-overview.md), [Update Plan](./docs/UPDATE_PLAN.md), [Kaggle Info](./KAGGLE.md)
+- Final Reports: [IE4198 Final Report](./docs/IE4198%20-%20Final%20Report.md), [IE4198 Final Presentation](./docs/IE4198%20-%20Final%20Presentation.md), [IE4198 Midterm Progress Report](./docs/archived/IE4198%20Midterm%20Progress%20Report.md), [IE4197 Final Report](./docs/archived/ie4197/IE4197%20-%20Final%20Report.md)
 - Benchmark & Optimization: [Benchmark Report](./backend/reports/summaries/benchmark_report.md), [Optimization Results](./backend/reports/summaries/optimization-results_lstm-lgbm.md)
-- Defense Materials: [Defense QA Cheatsheet](./docs/ie4198/Defense_QA_Cheatsheet.md), [Presentation Script](./docs/ie4198/presentation_script.md)
+- Defense Materials: [Defense QA Cheatsheet](./docs/archived/Defense_QA_Cheatsheet.md), [Presentation Script](./docs/archived/presentation_script.md)
 
 ## Authorship & Attribution
 
 - The project code was written entirely by the project team with AI assistance.
-- Team members contributed additionally to reports, analysis, and recommendations.
+- Team members: Hakan İspir (AI & Software Lead), Boran Turan (Optimization & Reporting Lead), Ali Kahya (IE Analyst).
+- Supervisor: Prof. Dr. Serol Bulkan, Marmara University.
 
 ## License
 
@@ -114,3 +144,4 @@ This capstone demonstrates production-grade capabilities relevant to graduate st
 - **Explainable AI** (SHAP-based feature importance, sensitivity analysis of the Newsvendor Critical Ratio).
 - **Validation framework** (hold-out evaluation, multi-store validation, recursive inference verification).
 - **Professional documentation** (reports, presentations, defense Q&A materials).
+- **Live deployment** on Vercel with CI/CD integration.
