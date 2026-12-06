@@ -112,4 +112,6 @@ backend/data/
 
 # Specific folders mentioned in your snippets
 capstone/.coverage
+.coverage
+backend/.coverage
 .env*
