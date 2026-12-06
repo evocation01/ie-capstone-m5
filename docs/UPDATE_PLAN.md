@@ -67,3 +67,65 @@ The project is deployed on Vercel at the production URL (check Vercel dashboard 
 
 **Recommendation:** Prioritize **P0–P1** immediately (deployment protection + CI). The project is production-ready; automated CI/CD is the highest-leverage QA investment. **P2** (test coverage) can be done incrementally. **P3** (resilience) is a differentiator for admissions/interviews.
 
+---
+
+## Testing Architecture & Strategy
+
+### Structure Evaluation (Centralized vs. Decentralized vs. Hybrid)
+
+| Approach | Description | Pros | Cons |
+|----------|-------------|------|------|
+| **Centralized** | All tests in `backend/testing/` and `frontend/e2e/` | Simple layout; one place for all tests | Large repos become unwieldy; harder to find relevant tests |
+| **Decentralized** | Tests colocated next to source (`src/components/*.test.tsx`, `backend/src/**/test_*.py`) | Easy to find/modify tests for a given file; modern JS convention | Cluttered source dirs; Python convention varies |
+| **Hybrid (Recommended)** | Frontend: colocated `*.test.tsx` (Vitest). Backend: centralized `testing/` (pytest). E2E: `e2e/` (Playwright) | Best of both worlds — JS uses colocation (industry standard), Python keeps a single test dir (pytest best practice), E2E separate | — |
+
+**Decision:** Hybrid model. The frontend follows the modern JavaScript convention of colocating unit tests with components (`src/components/InfoTooltip.test.tsx`, `SidebarLayout.test.tsx`, `Skeleton.test.tsx`). The backend keeps its centralized `testing/` folder because pytest's auto-discovery and `sys.path` insertion make a single directory cleaner for a Python monorepo. Playwright E2E tests live in `e2e/` as a separate top-level concern.
+
+### Tool Selection
+
+| Layer | Framework | Rationale |
+|-------|-----------|-----------|
+| **Frontend Unit/Integration** | **Vitest** | Native ESM, fast, React Testing Library, v8 coverage, jsdom. Industry standard for Vite/Next.js. |
+| **Frontend E2E** | **Playwright** | Cross-browser, auto-provisions dev server, trace viewer. Industry standard for E2E. |
+| **Backend Unit/Integration** | **pytest** + pytest-cov | Python standard, fixtures, parametrization, coverage. |
+
+### Execution Environment
+
+- **Frontend unit tests:** Run headless (jsdom). No dev server needed: `cd frontend && pnpm test`.
+- **Frontend E2E tests:** Playwright auto-provisions `pnpm dev` on port 3002 via `webServer` in `playwright.config.ts`. No manual server start required.
+- **Backend tests:** Require `pandas`, `polars`, `lightgbm`, `statsmodels`, `prophet`, `xgboost`, `torch`, `pytest`, `pytest-cov`. Use the capstone conda environment:
+  ```bash
+  /opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/
+  ```
+
+### Coverage Status
+
+| Layer | Coverage | Threshold | Status |
+|-------|----------|-----------|--------|
+| Backend (`backend/src/`) | 94% | 80% | ✅ |
+| Frontend (`frontend/src/`) | 93% | 80% | ✅ |
+
+Backend uncovered lines: `paths.py:25` (warning print), `evaluation.py` edge cases (NaN/inf handling), `classical.py` fallback branches, `ml_baselines.py` Prophet fallback.
+
+Frontend uncovered: `InfoTooltip.tsx:17` (hover handler).
+
+### Test Commands
+
+```bash
+# Backend
+/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/
+
+# Backend with coverage
+/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ \
+  --cov=backend/src --cov-report=term-missing
+
+# Frontend unit tests
+cd frontend && pnpm test
+
+# Frontend with coverage
+cd frontend && pnpm test:coverage
+
+# Frontend E2E (auto-provisions dev server)
+cd frontend && pnpm test:e2e
+```
+
