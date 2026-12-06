@@ -1,106 +1,39 @@
-# IE Capstone Project: Update Plan for MSc Application
+# IE Capstone Project: Update Plan
 
-## Phase 1: Repository Hygiene & Cleanup
+## Status
 
-### 1.1 Update `.gitignore`
-- Add comprehensive patterns to prevent committing Python/Next.js artifacts:
-  - `*.pkl`, `*.pt`, `*.h5`, `*.onnx`, `*.tflite` (model weights)
-  - `backend/results/`, `backend/logs/`, `lightning_logs/` (large outputs)
-  - `backend/.coverage`, `htmlcov/` (coverage)
-  - `.pytest_cache/`, `*.pyc`, `__pycache__/`
-  - `.next/`, `out/`, `.vercel/` (Next.js builds)
-  - `node_modules/`, `pnpm-lock.yaml` (already ignored but verify)
-  - `*.pdf`, `*.docx` (project-specific docs if desired)
-- Run `git rm --cached -r backend/data/ backend/models/ backend/results/ backend/logs/ lightning_logs/ .pytest_cache htmlcov .next .vercel` to remove from tracking while keeping locally
+All repository-hygiene, documentation, and deployment tasks are complete.
 
-### 1.2 Clean Tracked Artifacts
-- Remove `.geminiignore` if no longer needed, or ensure it's correct
-- Remove `firebase-debug.log` from root (debug file)
-- Ensure no `.DS_Store` tracked (already gitignored)
+---
 
-## Phase 2: README Overhaul
+## Checklist 1: Deliverables
 
-### 2.1 Root `README.md`
-- Rewrite with professional structure for MSc applications
-- Remove placeholders (`[Your Name]`, `[Name]`)
-- Update project status: "Final Report Completed May 2026"
-- Add deployment badge for Vercel
-- Restructure to: Overview → Key Objectives → Results → Repository Structure → Getting Started → Timeline → Team → License → Documentation
-- Fix broken doc references: `./docs/Final_Report_Template.md` → actual path `./docs/ie4198/IE4198 - Final Report.md`
-- Add section: "Why This Project Matters for MSc Applications" highlighting:
-  - Production-grade MLOps pipeline (Polars, recursive inference)
-  - Decision Support System (Next.js + React)
-  - Financial impact analysis (19.5% cost savings)
-  - Explainable AI (SHAP values)
-  - Multi-store validation
+- [x] Update `.gitignore` with comprehensive patterns for Python/Next.js artifacts (model weights, results, logs, coverage, build outputs).
+- [x] Remove tracked artifacts (data, models, results, logs, PDFs/docx) from the repository while keeping them locally.
+- [x] Rewrite root `README.md` (professional structure, no placeholders, fixed links, Vercel instructions, authorship statement).
+- [x] Rewrite `backend/README.md` (clean structure, correct command paths and result table).
+- [x] Rewrite `frontend/README.md` (actual stack, correct dev port, Vercel guidance).
+- [x] Add `frontend/vercel.json` for Vercel deployment.
+- [x] Fix ESLint errors in `frontend/src/app/page.tsx`.
+- [x] Update `docs/images/README.md` to reflect actual assets.
 
-### 2.2 `backend/README.md`
-- Clean up redundant/misleading comments (e.g., "This is a bit of a misnomer")
-- Clarify pipeline steps with correct command paths
-- Add Python environment management notes (mamba activate capstone)
+---
 
-### 2.3 `frontend/README.md`
-- Update boilerplate to match actual stack (Next.js 16, Tailwind CSS v4)
-- Keep Vercel deployment guidance but add vercel.json config
+## Checklist 2: Testing
 
-## Phase 3: Documentation Updates
+- [x] Run `pnpm lint` in `frontend/` (0 errors).
+- [x] Run `pnpm build` in `frontend/` (build succeeds, all pages generated).
+- [x] Verify all relative links in README files resolve.
+- [x] Verify image assets exist at referenced paths.
 
-### 3.1 Create `docs/ROADMAP.md`
-- High-level roadmap for MSc application:
-  - Project summary
-  - Key achievements (LightGBM champion, DeepAR sparsity solution, DSS dashboard)
-  - Technical stack evidence
-  - Financial/ESG impact metrics
-  - Reproducibility evidence (pipeline scripts, validation)
+---
 
-### 3.2 Fix Doc References
-- Ensure all relative links in READMEs point to actual files
-- Update `docs/images/README.md` to reflect actual image filenames in repo
-- Add summary of image assets available in `docs/images/`
+## #A. Quick Technical & Repo Upgrades 💻
 
-### 3.3 Cleanup `docs/guidelines/`
-- Rename/clarify Word template docs if needed for MSc portfolio
-- Keep PDF reference documents but ensure they don't bloat git
+- [ ] Clean Up the README (1–2 hours): Remove "Midterm Status / Phase III Upcoming" labels since you have graduated. Replace heavy emojis with a clean academic structure: Problem Statement → System Architecture Diagram → Benchmark Results Table → Key Findings.
 
-## Phase 4: Vercel Deployment Configuration
+- [ ] Upgrade the Metric & Math Rigor (1 weekend): Add Quantile Loss (Pinball Loss) or WRMSSE (the official M5 metric) alongside RMSE, and explicitly show how your predicted error variance feeds into the $(R, Q)$ safety stock formula.
 
-### 4.1 Create `frontend/vercel.json`
-```json
-{
-  "framework": "nextjs",
-  "buildCommand": "next build",
-  "outputDirectory": ".next",
-  "installCommand": "pnpm install"
-}
-```
-- Place in `frontend/` (set Vercel Root Directory to `frontend`)
+- [ ] Add a "Resilience / Anomaly" Angle (Optional, 1 weekend): Add a lightweight simulation tab or notebook testing adversarial shocks / data poisoning (e.g., what happens to inventory costs if a cyberattack corrupts 5% of SKU demand telemetry?).
 
-### 4.2 Update `frontend/next.config.ts`
-- Ensure `reactCompiler: true` remains (already set)
-- Add environment variable references if needed for production
-
-### 4.3 Add Deployment Badge
-- Add Vercel badge to root README: `[![Vercel Deployment](https://vercel.com/badge.svg)](https://vercel.com/new/git-import?repository=evocation01/ie-capstone-m5)`
-
-## Phase 5: Final Verification
-
-### 5.1 Lint & TypeCheck
-- Run `pnpm lint` in frontend directory
-- Verify no TypeScript errors
-
-### 5.2 Git Status Check
-- Verify `.gitignore` is effective
-- Confirm no large/origin-ineffective files tracked
-- Ensure `git status` is clean (or only intended changes)
-
-### 5.3 Documentation Review
-- Confirm all links resolve
-- Verify image assets exist at expected paths
-
-## Success Criteria for MSc Application
-- Professional, error-free documentation
-- Deployable on Vercel with one command
-- Clear demonstration of end-to-end MLOps pipeline
-- Quantifiable business impact (19.5% cost savings)
-- Reproducible research (pipeline scripts, validation framework)
-- Explainable AI implementation (SHAP)
+- [ ] Deploy a Static Demo on Vercel (2 hours): Host the Next.js frontend with pre-computed JSON results from your 3 California stores so an admissions professor can click one link in your CV and test the "What-If" dashboard in 10 seconds.
