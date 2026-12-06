@@ -42,6 +42,13 @@ build/
 # Vercel
 .vercel
 
+# Playwright
+frontend/playwright-report/
+frontend/test-results/
+
+# Next.js agent files (auto-generated)
+frontend/AGENTS.md
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
