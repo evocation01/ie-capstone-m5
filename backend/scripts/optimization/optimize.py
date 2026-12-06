@@ -18,6 +18,7 @@ logger = get_logger("optimize")
 
 def calculate_metrics(forecast, actual):
     """Calculates RMSE and Weekly RMSEs."""
+    # Ensure inputs are numpy arrays of floats
     forecast = np.array(forecast, dtype=float)
     actual = np.array(actual, dtype=float)
 
@@ -33,6 +34,7 @@ def calculate_metrics(forecast, actual):
         start = w * days_per_week
         end = (w + 1) * days_per_week
 
+        # Handle shapes (Items, 28) -> (Items, 7)
         if start >= forecast.shape[1]:
             break
 
