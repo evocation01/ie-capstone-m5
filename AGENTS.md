@@ -29,7 +29,7 @@ All times are Istanbul time, which is UTC+3: three hours ahead of Coordinated Un
    Every prompt opens with its own date stamp, written by whoever drafted it. Above the prompt, add a header whose first line is `Received: YYYY-MM-DD HH:MM (Istanbul, UTC+3)`, the moment you received it, taken from the system clock. Below it: the piece, who gave the prompt, and the AI tool and model that received it. A prompt must hold no secret and no real personal data. If one does, remove it, mark where you removed it, and say so in the report.
 2. **When the execution finishes,** write the execution report in `docs/reports/` under the same name, with `_report` added before `.md`, using the template in section 3. Its first line under the title is the timestamp: `Finished: YYYY-MM-DD HH:MM (Istanbul, UTC+3)`, the moment the execution ended. Take the time from the system clock; never estimate it.
 3. **Commit the prompt and the report** to the branch you are working on, and push them no later than the last push of the task. A task is not finished until its report is pushed.
-4. **If a task stops early** (an error, a stop point, a question for the Director), the report is still written. It is timestamped when the task stopped, and it says where the task stopped and why.
+4. **If a task stops early** (an error or a stop point), the report is still written. It is timestamped when the task stopped, and it says where the task stopped and why.
 
 ## 3. The report template
 
@@ -52,7 +52,7 @@ Two or three sentences: what was asked, what was done, and where it stopped.
 
 ## Choices made along the way
 | Choice | Options considered | Chosen | Why |
-Mark anything that needs the Director's ruling "For the Director".
+Mark anything that needs human review.
 
 ## Checks
 | Check | How it was measured (the command) | Result | Status |
@@ -64,7 +64,7 @@ Failed (saying what happened).
 Including anything the prompt or the build instructions got wrong.
 
 ## Open items
-| Item | Who acts (a piece, or the Director) |
+| Item | Who acts (a piece, or the user) |
 
 ## Commands run
 Every command, in order. None on the server.
