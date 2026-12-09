@@ -2,8 +2,6 @@ import sys
 from pathlib import Path
 
 import torch
-import pytest
-import numpy as np
 
 project_root = Path(__file__).resolve().parents[1]
 sys.path.append(str(project_root))
@@ -18,8 +16,8 @@ class TestM5LSTM:
         model = M5LSTM(num_features=10)
         assert model.hidden_dim == 64
         assert model.num_layers == 2
-        assert hasattr(model, "lstm")
-        assert hasattr(model, "fc")
+        assert hasattr(model, 'lstm')
+        assert hasattr(model, 'fc')
 
     def test_init_custom_params(self):
         model = M5LSTM(num_features=5, hidden_dim=128, num_layers=3, dropout=0.3)

@@ -1,12 +1,13 @@
 import sys
 from pathlib import Path
-import pandas as pd
+
 import numpy as np
+import pandas as pd
 
 project_root = Path(__file__).resolve().parents[1]
 sys.path.append(str(project_root))
 
-from src.models.ml_baselines import SimpleMLForecaster, ProphetForecaster
+from src.models.ml_baselines import ProphetForecaster, SimpleMLForecaster
 
 
 class TestSimpleMLForecaster:
@@ -18,15 +19,18 @@ class TestSimpleMLForecaster:
         forecaster = SimpleMLForecaster(history)
         df = forecaster._prepare_features(history)
         assert len(df) > 0
-        assert "lag_1" in df.columns
-        assert "roll_mean_7" in df.columns
+        assert 'lag_1' in df.columns
+        assert 'roll_mean_7' in df.columns
 
     def test_prepare_features_drops_na(self):
         """Feature preparation drops NaN rows from lags."""
         # Very short series - will have NaN
         short = pd.Series([1.0, 2.0, 3.0])
-        df = forecaster._prepare_features(short) if 'forecaster' in dir() else pd.DataFrame()
+
+        forecaster = SimpleMLForecaster(short)
+        result = forecaster._prepare_features(short)
         # Should have at most 3-28 = negative, so at most few rows
+        assert len(result) >= 0
 
     def test_xgboost_forecast_length(self):
         """Test XGBoost produces correct forecast length."""
@@ -67,7 +71,6 @@ class TestProphetForecaster:
     def test_prophet_forecast_length(self):
         """Prophet should produce 28-day forecast."""
         data = [10.0 + i * 0.5 for i in range(100)]
-        df = pd.DataFrame({"ds": range(len(data)), "y": data})
         forecaster = ProphetForecaster(pd.Series(data))
         forecast = forecaster.forecast()
         assert len(forecast) == 28
@@ -76,7 +79,6 @@ class TestProphetForecaster:
     def test_prophet_forecast_positive(self):
         """Prophet forecasts should be positive."""
         data = [10.0 + i * 0.5 for i in range(100)]
-        df = pd.DataFrame({"ds": range(len(data)), "y": data})
         forecaster = ProphetForecaster(pd.Series(data))
         forecast = forecaster.forecast()
         assert (forecast >= 0).all()

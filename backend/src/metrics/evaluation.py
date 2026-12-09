@@ -4,8 +4,6 @@ Implements WRMSSE-style error metrics (official M5 accuracy measure) and
 RMSE-driven safety stock formulas used in the (Q, r) inventory simulation.
 """
 
-from typing import Optional
-
 import numpy as np
 
 
@@ -19,8 +17,8 @@ def rmse(forecast: np.ndarray, actual: np.ndarray) -> float:
 def wrmsse(
     forecast: np.ndarray,
     actual: np.ndarray,
-    naive_forecast: Optional[np.ndarray] = None,
-    weights: Optional[np.ndarray] = None,
+    naive_forecast: np.ndarray | None = None,
+    weights: np.ndarray | None = None,
 ) -> float:
     """WRMSSE-style scaled error (M5-style relative RMSE).
 
@@ -69,7 +67,7 @@ def wrmsse(
     s = scaled
     valid = np.isfinite(s)
     if not np.any(valid) or np.sum(w[valid]) == 0:
-        return float("nan")
+        return float('nan')
 
     numerator = float(np.sum(w[valid] * s[valid] ** 2))
     denominator = float(np.sum(w[valid]))
@@ -102,4 +100,4 @@ def safety_stock(rmse: float, z_score: float = 1.645, lead_time: float = 1.0) ->
     return float(z_score * rmse * np.sqrt(lead_time))
 
 
-__all__ = ["rmse", "wrmsse", "pinball_loss", "safety_stock"]
+__all__ = ['rmse', 'wrmsse', 'pinball_loss', 'safety_stock']

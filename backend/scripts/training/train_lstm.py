@@ -1,7 +1,6 @@
 import sys
 from pathlib import Path
 
-import numpy as np
 import polars as pl
 import torch
 import torch.nn as nn
@@ -17,31 +16,31 @@ from src.data.dataset import M5Dataset
 from src.models.lstm import M5LSTM
 from src.utils.logger import get_logger
 
-logger = get_logger("train_dl")
+logger = get_logger('train_dl')
 
 
 def main():
-    logger.info("🚀 Starting Deep Learning Training Pipeline...")
+    logger.info('🚀 Starting Deep Learning Training Pipeline...')
 
     # 1. Setup Device
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    logger.info(f"Using device: {device}")
+    device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+    logger.info(f'Using device: {device}')
 
     # 2. Load Data
-    data_path = paths.PROCESSED_DATA_DIR / "final_train.parquet"
+    data_path = paths.PROCESSED_DATA_DIR / 'final_train.parquet'
     df = pl.read_parquet(data_path)
 
     # Filter to reduce size for dev test
     # df = df.filter(pl.col("store_id") == "CA_1")
 
     # --- ROBUST DATA CLEANING ---
-    logger.info("Cleaning Data...")
+    logger.info('Cleaning Data...')
 
     # 1. Clean Numerical Columns (Float/Int)
     # We fill nulls with 0, and NaNs with 0
     num_cols = [
         c
-        for c, t in zip(df.columns, df.dtypes)
+        for c, t in zip(df.columns, df.dtypes, strict=False)
         if t in [pl.Float32, pl.Float64, pl.Int16, pl.Int32, pl.Int64]
     ]
     for col in num_cols:
@@ -50,20 +49,22 @@ def main():
         df = df.with_columns(pl.col(col).fill_null(0))
 
     # --- TARGET TRANSFORMATION ---
-    logger.info("Log-transforming sales target (log1p)...")
+    logger.info('Log-transforming sales target (log1p)...')
     df = df.with_columns(
-        pl.when(pl.col("sales") < 0).then(0).otherwise(pl.col("sales")).alias("sales")
+        pl.when(pl.col('sales') < 0).then(0).otherwise(pl.col('sales')).alias('sales')
     )
-    df = df.with_columns(pl.col("sales").log1p())
+    df = df.with_columns(pl.col('sales').log1p())
 
     # --- ROBUST NORMALIZATION ---
-    logger.info("Normalizing numerical features...")
+    logger.info('Normalizing numerical features...')
     float_cols = [
-        c for c, t in zip(df.columns, df.dtypes) if t in [pl.Float32, pl.Float64]
+        c
+        for c, t in zip(df.columns, df.dtypes, strict=False)
+        if t in [pl.Float32, pl.Float64]
     ]
 
     for col in float_cols:
-        if col != "sales":
+        if col != 'sales':
             mean = df.select(pl.col(col).mean()).item()
             std = df.select(pl.col(col).std()).item()
 
@@ -73,17 +74,17 @@ def main():
                 df = df.with_columns((pl.col(col) * 0).alias(col))
 
     # --- ENCODING CATEGORICALS ---
-    logger.info("Encoding categorical columns...")
+    logger.info('Encoding categorical columns...')
     cat_cols = [
-        "item_id",
-        "dept_id",
-        "cat_id",
-        "store_id",
-        "state_id",
-        "event_name_1",
-        "event_type_1",
-        "event_name_2",
-        "event_type_2",
+        'item_id',
+        'dept_id',
+        'cat_id',
+        'store_id',
+        'state_id',
+        'event_name_1',
+        'event_type_1',
+        'event_name_2',
+        'event_type_2',
     ]
 
     for col in cat_cols:
@@ -92,7 +93,9 @@ def main():
                 pl.col(col).cast(pl.Categorical).to_physical().fill_null(0)
             )
 
-    bool_cols = [c for c, t in zip(df.columns, df.dtypes) if t == pl.Boolean]
+    bool_cols = [
+        c for c, t in zip(df.columns, df.dtypes, strict=False) if t == pl.Boolean
+    ]
     if bool_cols:
         df = df.with_columns([pl.col(c).cast(pl.Int8).fill_null(0) for c in bool_cols])
 
@@ -105,7 +108,7 @@ def main():
             df = df.with_columns(pl.col(col).fill_null(0))
 
     # 3. Create Dataset
-    logger.info("Creating Dataset...")
+    logger.info('Creating Dataset...')
     dataset = M5Dataset(df, seq_len=28)
 
     train_size = int(0.8 * len(dataset))
@@ -125,29 +128,29 @@ def main():
     # 5. Training Loop with Early Stopping
     epochs = 30  # Increased max epochs
     patience = 5  # Stop if no improvement for 5 epochs
-    best_val_loss = float("inf")
+    best_val_loss = float('inf')
     early_stop_counter = 0
 
-    logger.info(f"Starting training for {epochs} epochs (Patience: {patience})...")
+    logger.info(f'Starting training for {epochs} epochs (Patience: {patience})...')
 
     # DEBUG: Check first batch
     try:
         first_batch = next(iter(train_loader))
         inputs_dbg, targets_dbg = first_batch
         logger.info(
-            f"DEBUG: Input Min: {inputs_dbg.min():.4f}, Max: {inputs_dbg.max():.4f}, Mean: {inputs_dbg.mean():.4f}"
+            f'DEBUG: Input Min: {inputs_dbg.min():.4f}, Max: {inputs_dbg.max():.4f}, Mean: {inputs_dbg.mean():.4f}'
         )
         logger.info(
-            f"DEBUG: Target Min: {targets_dbg.min():.4f}, Max: {targets_dbg.max():.4f}"
+            f'DEBUG: Target Min: {targets_dbg.min():.4f}, Max: {targets_dbg.max():.4f}'
         )
 
         if torch.isnan(inputs_dbg).any():
             logger.error(
-                "❌ Inputs contain NaN in the DataLoader! Check M5Dataset numpy conversion."
+                '❌ Inputs contain NaN in the DataLoader! Check M5Dataset numpy conversion.'
             )
             return
     except Exception as e:
-        logger.error(f"❌ Error fetching first batch: {e}")
+        logger.error(f'❌ Error fetching first batch: {e}')
         return
 
     for epoch in range(epochs):
@@ -163,7 +166,7 @@ def main():
             loss = criterion(outputs, targets.squeeze())
 
             if torch.isnan(loss):
-                logger.error(f"❌ Loss is NaN at Epoch {epoch}, Batch {i}!")
+                logger.error(f'❌ Loss is NaN at Epoch {epoch}, Batch {i}!')
                 return
 
             loss.backward()
@@ -173,7 +176,9 @@ def main():
             running_loss += loss.item()
 
             if i % 100 == 0:
-                print(f"Epoch {epoch+1}, Batch {i}, Loss: {loss.item():.4f}", end="\r")
+                print(
+                    f'Epoch {epoch + 1}, Batch {i}, Loss: {loss.item():.4f}', end='\r'
+                )
 
         # Validation
         model.eval()
@@ -189,7 +194,7 @@ def main():
         avg_val_loss = val_loss / len(val_loader)
 
         logger.info(
-            f"Epoch {epoch+1} | Train Log-RMSE: {avg_train_loss**0.5:.4f} | Val Log-RMSE: {avg_val_loss**0.5:.4f}"
+            f'Epoch {epoch + 1} | Train Log-RMSE: {avg_train_loss**0.5:.4f} | Val Log-RMSE: {avg_val_loss**0.5:.4f}'
         )
 
         # --- EARLY STOPPING & CHECKPOINTING ---
@@ -198,19 +203,19 @@ def main():
             early_stop_counter = 0
 
             # Save the best model
-            save_path = paths.MODELS_DIR / "lstm_best.pt"
+            save_path = paths.MODELS_DIR / 'lstm_best.pt'
             torch.save(model.state_dict(), save_path)
-            logger.info(f"   >>> New Best Model! Saved to {save_path}")
+            logger.info(f'   >>> New Best Model! Saved to {save_path}')
         else:
             early_stop_counter += 1
             logger.info(
-                f"   ... No improvement. Patience: {early_stop_counter}/{patience}"
+                f'   ... No improvement. Patience: {early_stop_counter}/{patience}'
             )
 
             if early_stop_counter >= patience:
-                logger.info("🛑 Early Stopping Triggered. Training finished.")
+                logger.info('🛑 Early Stopping Triggered. Training finished.')
                 break
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

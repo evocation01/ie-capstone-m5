@@ -37,7 +37,9 @@ def test_wrmsse_equal_to_naive_is_one():
 
 def test_wrmsse_2d_two_items():
     actual = np.array([[10, 20, 30] * 4, [10, 20, 30] * 4])
-    naive = np.array([[10, 20, 30] * 4, [12, 22, 32] * 4])  # second item has nonzero naive error
+    naive = np.array(
+        [[10, 20, 30] * 4, [12, 22, 32] * 4]
+    )  # second item has nonzero naive error
     forecast = np.array([[10, 20, 30] * 4, [11, 21, 31] * 4])
     value = wrmsse(forecast, actual, naive_forecast=naive)
     assert value > 0.0

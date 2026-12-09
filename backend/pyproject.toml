@@ -1,0 +1,41 @@
+[project]
+name = "m5-backend"
+version = "0.1.0"
+description = "IE Capstone M5 forecasting backend (Polars ETL, LightGBM/LSTM/DeepAR, inventory optimization)"
+readme = "../README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17",
+    "basedpyright>=1.40",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B"]
+ignore = ["E501", "E402", "N806"]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+
+[tool.basedpyright]
+pythonVersion = "3.10"
+reportMissingImports = false
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+reportUnknownParameterType = false
+reportMissingTypeArgument = false
+reportImplicitOverride = false
+reportUnannotatedClassAttribute = false
+reportUntypedFunctionDecorator = false
+reportUntypedBaseClass = false
+reportUnnecessaryTypeIgnoreComment = false
+reportOptionalSubscript = false
+reportMissingSuperCall = false

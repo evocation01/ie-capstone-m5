@@ -1,4 +1,5 @@
 import logging
+
 import numpy as np
 import pandas as pd
 import pmdarima as pm
@@ -28,12 +29,14 @@ class ClassicalForecaster:
         ma = self.history.iloc[-window:].mean()
         return pd.Series([ma] * self.horizon)
 
-    def weighted_moving_average(self, weights: list = [0.5, 0.3, 0.2]) -> pd.Series:
+    def weighted_moving_average(self, weights=None) -> pd.Series:
         """
         Weighted Moving Average.
         Weights should sum to 1 and be ordered from most recent to oldest.
         Example: [0.5 (t-1), 0.3 (t-2), 0.2 (t-3)]
         """
+        if weights is None:
+            weights = [0.5, 0.3, 0.2]
         window = len(weights)
         # Grab last 'window' values.
         # History is [... t-3, t-2, t-1].
@@ -54,20 +57,20 @@ class ClassicalForecaster:
         """Single Exponential Smoothing (SES)"""
         try:
             model = SimpleExpSmoothing(
-                self.history, initialization_method="estimated"
+                self.history, initialization_method='estimated'
             ).fit(smoothing_level=alpha, optimized=False)
             return model.forecast(self.horizon)
         except Exception as e:
-            logger.exception(f"SES fit failed: {e}")
+            logger.exception(f'SES fit failed: {e}')
             return self.naive()
 
     def holt_linear(self) -> pd.Series:
         """Holt's Linear Trend method"""
         try:
-            model = ExponentialSmoothing(self.history, trend="add", seasonal=None).fit()
+            model = ExponentialSmoothing(self.history, trend='add', seasonal=None).fit()
             return model.forecast(self.horizon)
         except Exception as e:
-            logger.exception(f"Holt Linear fit failed: {e}")
+            logger.exception(f'Holt Linear fit failed: {e}')
             return self.naive()
 
     def holt_winters(self, seasonal_periods: int = 7) -> pd.Series:
@@ -79,13 +82,13 @@ class ClassicalForecaster:
 
             model = ExponentialSmoothing(
                 self.history,
-                trend="add",
-                seasonal="add",
+                trend='add',
+                seasonal='add',
                 seasonal_periods=seasonal_periods,
             ).fit()
             return model.forecast(self.horizon)
         except Exception as e:
-            logger.exception(f"Holt-Winters fit failed: {e}")
+            logger.exception(f'Holt-Winters fit failed: {e}')
             return self.holt_linear()
 
     def arima(self, order=(1, 1, 1)) -> pd.Series:
@@ -98,7 +101,7 @@ class ClassicalForecaster:
             model = ARIMA(self.history, order=order).fit()
             return model.forecast(self.horizon)
         except Exception as e:
-            logger.exception(f"ARIMA fit failed: {e}")
+            logger.exception(f'ARIMA fit failed: {e}')
             return self.naive()
 
     def auto_arima(self) -> pd.Series:
@@ -115,7 +118,7 @@ class ClassicalForecaster:
                 m=7,
                 stepwise=True,
                 suppress_warnings=True,
-                error_action="ignore",
+                error_action='ignore',
                 max_p=3,
                 max_q=3,  # Limiting for speed in benchmark
             )
@@ -123,7 +126,7 @@ class ClassicalForecaster:
             return pd.Series(forecast)
         except Exception as e:
             # Fallback to simple ARIMA if auto fails
-            logger.exception(f"auto_arima failed: {e}")
+            logger.exception(f'auto_arima failed: {e}')
             return self.arima()
 
     def ets(self) -> pd.Series:
@@ -136,13 +139,13 @@ class ClassicalForecaster:
             # Seasonal periods = 7 for weekly data
             model = ETSModel(
                 self.history.astype(float),
-                error="add",
-                trend="add",
-                seasonal="add",
+                error='add',
+                trend='add',
+                seasonal='add',
                 seasonal_periods=7,
             ).fit(disp=False)
             return model.forecast(self.horizon)
         except Exception as e:
             # Fallback to Holt-Winters or Naive
-            logger.exception(f"ETS fit failed: {e}")
+            logger.exception(f'ETS fit failed: {e}')
             return self.holt_winters()

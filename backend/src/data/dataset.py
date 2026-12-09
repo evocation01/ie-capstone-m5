@@ -1,8 +1,9 @@
 import numpy as np
 import polars as pl
 import torch
-from src.utils.logger import get_logger
 from torch.utils.data import Dataset
+
+from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -23,15 +24,15 @@ class M5Dataset(Dataset):
         # To make this fast, we sort by ID and Date, then convert to numpy arrays.
         # Pandas/Numpy indexing is faster than Polars for random access in __getitem__
 
-        logger.info("Converting Polars to Numpy for Dataset (this takes RAM)...")
+        logger.info('Converting Polars to Numpy for Dataset (this takes RAM)...')
 
         # Select only necessary columns
         # We assume features are already numerical/categorical encoded
         # Features: Lags, Price, Calendar
         self.feature_cols = [
-            c for c in data.columns if c not in ["sales", "date", "id"]
+            c for c in data.columns if c not in ['sales', 'date', 'id']
         ]
-        self.target_col = "sales"
+        self.target_col = 'sales'
 
         # Convert to numpy for speed
         # Note: This puts the WHOLE dataset in RAM as numpy arrays.
@@ -43,13 +44,13 @@ class M5Dataset(Dataset):
         # Since we sorted by ID + Date in make_features.py, we can find indices easily
         # Let's get the count of days per series
         # Assuming all series have same length (1913 days)
-        series_ids = data.select("id").to_series()
+        series_ids = data.select('id').to_series()
         unique_ids = series_ids.unique()
         self.num_series = len(unique_ids)
         self.series_len = len(data) // self.num_series
 
         logger.info(
-            f"Dataset Ready. Series: {self.num_series}, Length per series: {self.series_len}"
+            f'Dataset Ready. Series: {self.num_series}, Length per series: {self.series_len}'
         )
 
     def __len__(self):

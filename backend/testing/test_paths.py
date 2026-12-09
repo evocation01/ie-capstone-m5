@@ -1,26 +1,21 @@
 import sys
-import tempfile
 from pathlib import Path
-import pytest
-import numpy as np
-import pandas as pd
-import polars as pl
 
 # Add backend root to sys.path
 project_root = Path(__file__).resolve().parents[1]
 sys.path.append(str(project_root))
 
 from src.config.paths import (
-    PROJECT_ROOT,
     DATA_DIR,
-    RAW_DATA_DIR,
-    PROCESSED_DATA_DIR,
     EXTERNAL_DATA_DIR,
+    FORECASTS_DIR,
     MODELS_DIR,
+    OPTIMIZATION_DIR,
+    PROCESSED_DATA_DIR,
+    PROJECT_ROOT,
+    RAW_DATA_DIR,
     REPORTS_DIR,
     RESULTS_DIR,
-    FORECASTS_DIR,
-    OPTIMIZATION_DIR,
     TESTING_DIR,
 )
 
@@ -30,7 +25,7 @@ class TestPaths:
 
     def test_project_root_is_directory(self):
         assert PROJECT_ROOT.is_dir()
-        assert (PROJECT_ROOT / "src").exists()
+        assert (PROJECT_ROOT / 'src').exists()
 
     def test_data_dirs_are_children(self):
         assert DATA_DIR.parent == PROJECT_ROOT

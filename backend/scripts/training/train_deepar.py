@@ -5,7 +5,6 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 import pytorch_lightning as pl_lightning
-import torch
 from pytorch_forecasting import DeepAR, TimeSeriesDataSet
 from pytorch_forecasting.data import GroupNormalizer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
@@ -18,102 +17,101 @@ sys.path.append(str(project_root))
 from src.config import paths
 from src.utils.logger import get_logger
 
-logger = get_logger("train_deepar")
-warnings.filterwarnings("ignore")
+logger = get_logger('train_deepar')
+warnings.filterwarnings('ignore')
 
 
 def main():
     """
     IE Capstone Project - Phase II
     DeepAR Probabilistic Forecasting Model
-    
     This script implements a DeepAR model to address the 'Sparsity Penalty'
-    observed in standard LSTMs. It uses a Negative Binomial likelihood 
+    observed in standard LSTMs. It uses a Negative Binomial likelihood
     to properly model zero-inflated, intermittent retail demand.
     """
-    logger.info("🚀 Starting DeepAR Training Pipeline...")
+    logger.info('🚀 Starting DeepAR Training Pipeline...')
 
     # 1. Load Data
-    data_path = paths.PROCESSED_DATA_DIR / "final_train.parquet"
+    data_path = paths.PROCESSED_DATA_DIR / 'final_train.parquet'
     if not data_path.exists():
-        logger.error(f"Data not found at {data_path}")
+        logger.error(f'Data not found at {data_path}')
         return
 
-    logger.info("Loading data with Polars...")
+    logger.info('Loading data with Polars...')
     # Filter to CA_1 to save RAM initially
-    df_pl = pl.read_parquet(data_path).filter(pl.col("store_id") == "CA_1")
+    df_pl = pl.read_parquet(data_path).filter(pl.col('store_id') == 'CA_1')
 
-    logger.info("Cleaning data (filling nulls)...")
+    logger.info('Cleaning data (filling nulls)...')
     df_pl = df_pl.fill_null(0).fill_nan(0)
 
-    logger.info("Converting to Pandas for PyTorch Forecasting...")
+    logger.info('Converting to Pandas for PyTorch Forecasting...')
     df = df_pl.to_pandas()
 
     # Ensure target 'sales' is FLOAT
-    df["sales"] = df["sales"].astype(float)
+    df['sales'] = df['sales'].astype(float)
 
     # FIX: Filter out items with ZERO sales history.
     # DeepAR breaks if a time series is completely flat/zero because Normalizer divides by 0 variance/mean.
     # We calculate total sales per ID and keep only those > 0.
     logger.info("Filtering out 'dead' items (0 total sales)...")
-    total_sales = df.groupby("id")["sales"].sum()
+    total_sales = df.groupby('id')['sales'].sum()
     active_ids = total_sales[total_sales > 0].index
-    df = df[df["id"].isin(active_ids)].copy()
-    logger.info(f"Dropped {len(total_sales) - len(active_ids)} inactive items.")
+    df = df[df['id'].isin(active_ids)].copy()
+    logger.info(f'Dropped {len(total_sales) - len(active_ids)} inactive items.')
 
     # Ensure Categoricals are Strings
     cat_cols = [
-        "item_id",
-        "dept_id",
-        "cat_id",
-        "store_id",
-        "state_id",
-        "event_name_1",
-        "event_type_1",
+        'item_id',
+        'dept_id',
+        'cat_id',
+        'store_id',
+        'state_id',
+        'event_name_1',
+        'event_type_1',
     ]
     for col in cat_cols:
         if col in df.columns:
-            df[col] = df[col].astype(str).replace("nan", "unknown")
+            df[col] = df[col].astype(str).replace('nan', 'unknown')
 
     # Create integer time index
-    if "date" in df.columns:
-        df["date"] = pd.to_datetime(df["date"])
-        min_date = df["date"].min()
-        df["time_idx"] = (df["date"] - min_date).dt.days
+    if 'date' in df.columns:
+        df['date'] = pd.to_datetime(df['date'])
+        min_date = df['date'].min()
+        df['time_idx'] = (df['date'] - min_date).dt.days
     else:
-        df["time_idx"] = df.groupby("id").cumcount()
+        df['time_idx'] = df.groupby('id').cumcount()
 
     # 2. Create TimeSeriesDataSet
     max_prediction_length = 28
     max_encoder_length = 90
-    training_cutoff = df["time_idx"].max() - max_prediction_length
+    training_cutoff = df['time_idx'].max() - max_prediction_length
 
-    logger.info("Creating TimeSeriesDataSet...")
+    logger.info('Creating TimeSeriesDataSet...')
 
     training = TimeSeriesDataSet(
         df[lambda x: x.time_idx <= training_cutoff],
-        time_idx="time_idx",
-        target="sales",
-        group_ids=["id"],
+        time_idx='time_idx',
+        target='sales',
+        group_ids=['id'],
         min_encoder_length=max_encoder_length // 2,
         max_encoder_length=max_encoder_length,
         min_prediction_length=1,
         max_prediction_length=max_prediction_length,
-        static_categoricals=["item_id", "dept_id", "cat_id"],
-        time_varying_known_categoricals=["event_name_1", "event_type_1"],
+        static_categoricals=['item_id', 'dept_id', 'cat_id'],
+        time_varying_known_categoricals=['event_name_1', 'event_type_1'],
         time_varying_known_reals=[
-            "sell_price",
-            "price_momentum",
-            "is_weekend",
+            'sell_price',
+            'price_momentum',
+            'is_weekend',
         ],
-        time_varying_unknown_reals=["sales"],
+        time_varying_unknown_reals=['sales'],
         scalers={
-            "sell_price": RobustScaler(),
-            "price_momentum": RobustScaler(),
+            'sell_price': RobustScaler(),
+            'price_momentum': RobustScaler(),
         },
         # center=False is critical for NegativeBinomial
         target_normalizer=GroupNormalizer(
-            groups=["id"], transformation="softplus", center=False
+            groups=['id'], transformation='softplus', center=False
         ),
         add_relative_time_idx=True,
         add_target_scales=True,
@@ -133,7 +131,7 @@ def main():
     )
 
     # 3. Initialize Model
-    logger.info("Initializing DeepAR Model...")
+    logger.info('Initializing DeepAR Model...')
 
     # Try with explicit negative_binomial likelihood for zero-inflated data
     net = DeepAR.from_dataset(
@@ -142,32 +140,32 @@ def main():
         hidden_size=32,
         rnn_layers=2,
         dropout=0.1,
-        likelihood="negative_binomial",
+        likelihood='negative_binomial',
     )
 
-    logger.info(f"Model type: {type(net)}")
-    logger.info(f"Is LightningModule: {hasattr(net, 'training_step')}")
+    logger.info(f'Model type: {type(net)}')
+    logger.info(f'Is LightningModule: {hasattr(net, "training_step")}')
 
     # 4. Train
-    logger.info("Starting Training...")
+    logger.info('Starting Training...')
 
     checkpoint_callback = ModelCheckpoint(
-        monitor="val_loss",
+        monitor='val_loss',
         dirpath=str(paths.MODELS_DIR),
-        filename="deepar_best",
+        filename='deepar_best',
         save_top_k=1,
-        mode="min",
+        mode='min',
     )
 
     early_stop_callback = EarlyStopping(
-        monitor="val_loss", min_delta=1e-4, patience=5, verbose=False, mode="min"
+        monitor='val_loss', min_delta=1e-4, patience=5, verbose=False, mode='min'
     )
 
     # CRITICAL FIX: Force CPU.
     # MPS (Mac GPU) often produces NaNs with LSTMs/NegativeBinomial math.
     # If this runs successfully, the issue was MPS instability.
-    accelerator = "cpu"
-    logger.info(f"Using accelerator: {accelerator} (Forced for stability)")
+    accelerator = 'cpu'
+    logger.info(f'Using accelerator: {accelerator} (Forced for stability)')
 
     trainer = pl_lightning.Trainer(
         max_epochs=15,
@@ -186,9 +184,9 @@ def main():
     )
 
     logger.info(
-        f"Training Complete. Best model saved at: {checkpoint_callback.best_model_path}"
+        f'Training Complete. Best model saved at: {checkpoint_callback.best_model_path}'
     )
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

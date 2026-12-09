@@ -1,4 +1,3 @@
-import torch
 import torch.nn as nn
 
 
@@ -7,7 +6,7 @@ class M5LSTM(nn.Module):
         """
         Standard LSTM for Time Series Forecasting.
         """
-        super(M5LSTM, self).__init__()
+        super().__init__()
 
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
