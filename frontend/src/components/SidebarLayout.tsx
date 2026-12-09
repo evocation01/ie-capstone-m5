@@ -11,6 +11,7 @@ import {
   Home,
   BookOpen
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface SidebarLayoutProps {
   children: React.ReactNode;
@@ -23,10 +24,6 @@ const navigation = [
   { name: 'Model Comparison', href: '/comparison', icon: Target },
   { name: 'Executive Summary', href: '/about', icon: BookOpen },
 ];
-
-function cn(...classes: string[]) {
-  return classes.filter(Boolean).join(' ');
-}
 
 export default function SidebarLayout({ children }: SidebarLayoutProps) {
   const pathname = usePathname();

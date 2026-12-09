@@ -17,10 +17,7 @@ import {
 import InfoTooltip from '@/components/InfoTooltip';
 import SidebarLayout from '@/components/SidebarLayout';
 import { DashboardSkeleton } from '@/components/Skeleton';
-
-function cn(...inputs: string[]) {
-  return inputs.filter(Boolean).join(' ');
-}
+import { cn } from '@/lib/utils';
 
 // Types
 interface SKUData {
