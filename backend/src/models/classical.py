@@ -1,9 +1,12 @@
+import logging
 import numpy as np
 import pandas as pd
 import pmdarima as pm
 from statsmodels.tsa.arima.model import ARIMA
 from statsmodels.tsa.exponential_smoothing.ets import ETSModel
 from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
+
+logger = logging.getLogger(__name__)
 
 
 class ClassicalForecaster:
@@ -54,7 +57,8 @@ class ClassicalForecaster:
                 self.history, initialization_method="estimated"
             ).fit(smoothing_level=alpha, optimized=False)
             return model.forecast(self.horizon)
-        except:
+        except Exception as e:
+            logger.exception(f"SES fit failed: {e}")
             return self.naive()
 
     def holt_linear(self) -> pd.Series:
@@ -62,7 +66,8 @@ class ClassicalForecaster:
         try:
             model = ExponentialSmoothing(self.history, trend="add", seasonal=None).fit()
             return model.forecast(self.horizon)
-        except:
+        except Exception as e:
+            logger.exception(f"Holt Linear fit failed: {e}")
             return self.naive()
 
     def holt_winters(self, seasonal_periods: int = 7) -> pd.Series:
@@ -79,7 +84,8 @@ class ClassicalForecaster:
                 seasonal_periods=seasonal_periods,
             ).fit()
             return model.forecast(self.horizon)
-        except:
+        except Exception as e:
+            logger.exception(f"Holt-Winters fit failed: {e}")
             return self.holt_linear()
 
     def arima(self, order=(1, 1, 1)) -> pd.Series:
@@ -91,7 +97,8 @@ class ClassicalForecaster:
         try:
             model = ARIMA(self.history, order=order).fit()
             return model.forecast(self.horizon)
-        except:
+        except Exception as e:
+            logger.exception(f"ARIMA fit failed: {e}")
             return self.naive()
 
     def auto_arima(self) -> pd.Series:
@@ -114,8 +121,9 @@ class ClassicalForecaster:
             )
             forecast = model.predict(n_periods=self.horizon)
             return pd.Series(forecast)
-        except:
+        except Exception as e:
             # Fallback to simple ARIMA if auto fails
+            logger.exception(f"auto_arima failed: {e}")
             return self.arima()
 
     def ets(self) -> pd.Series:
@@ -134,6 +142,7 @@ class ClassicalForecaster:
                 seasonal_periods=7,
             ).fit(disp=False)
             return model.forecast(self.horizon)
-        except:
+        except Exception as e:
             # Fallback to Holt-Winters or Naive
+            logger.exception(f"ETS fit failed: {e}")
             return self.holt_winters()

@@ -27,4 +27,3 @@ def get_logger(name: str, log_level: int = logging.INFO) -> logging.Logger:
         logger.addHandler(handler)
 
     return logger
-    return logger

@@ -109,8 +109,7 @@ def test_baseline_train_predict_save_load(tmp_path):
     new_model = BaselineModel()
     new_model.load(save_path)
     assert new_model.model is not None
-    
-    # Predict with loaded model
+
     # Predict with loaded model
     loaded_preds = new_model.predict(X_val)
     np.testing.assert_array_almost_equal(preds, loaded_preds)

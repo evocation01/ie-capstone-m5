@@ -1,3 +1,4 @@
+import argparse
 import sys
 from pathlib import Path
 import pandas as pd
@@ -10,21 +11,25 @@ sys.path.append(str(project_root))
 
 from src.config import paths
 
-def main():
-    print("🚀 Exporting frontend data...")
 
-    # Items to export
-    top_ids = [
-        'FOODS_3_090_CA_1_validation', 
-        'FOODS_3_586_CA_1_validation', 
-        'FOODS_3_120_CA_1_validation', 
-        'FOODS_3_252_CA_1_validation', 
-        'FOODS_3_501_CA_1_validation'
-    ]
+def select_top_skus(df_actual: pd.DataFrame, top_n: int = 5) -> list:
+    """Dynamically select top-N SKUs by total sales volume."""
+    all_d_cols = [c for c in df_actual.columns if c.startswith("d_")]
+    sales = df_actual[all_d_cols].sum(axis=1)
+    top_idx = sales.nlargest(top_n).index
+    return df_actual.loc[top_idx, "id"].tolist()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Export forecast data for frontend")
+    parser.add_argument("--top-n", type=int, default=5, help="Number of top SKUs to export")
+    args = parser.parse_args()
+
+    print("🚀 Exporting frontend data...")
 
     # 1. Load Ground Truth
     df_actual = pd.read_csv(paths.RAW_DATA_DIR / "sales_train_validation.csv")
-    
+
     # 2. Get history (last 90 days before validation)
     # Validation starts at d_1914, but our raw data ends at d_1913
     # The last 28 days (d_1886 to d_1913) are the validation actuals
@@ -33,15 +38,18 @@ def main():
     validation_cols = all_d_cols[-28:]
     history_cols = all_d_cols[-118:-28] # 90 days of history + 28 validation
 
+    # Items to export - dynamically selected by total sales volume
+    top_ids = select_top_skus(df_actual, args.top_n)
+
     data = {}
 
     for id in top_ids:
         row = df_actual[df_actual['id'] == id]
         if row.empty: continue
-        
+
         history = row[history_cols].values[0].tolist()
         actual = row[validation_cols].values[0].tolist()
-        
+
         data[id] = {
             "history": history,
             "actual": actual,
