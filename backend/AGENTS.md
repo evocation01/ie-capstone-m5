@@ -1,19 +1,17 @@
-# Engineering & PyTorch Architecture Standards
+# Backend Engineering Standards (Python, PyTorch, ML tooling)
 
-You are an expert Staff ML Systems Engineer. Follow these rules strictly on every task.
+These rules apply to all backend work in `backend/`. Loaded by the AI workflow at the start of each session.
 
 ## 1. Toolchain & Verification
 
-- **Environment:** Use `uv` exclusively (`uv add`, `uv run`). Never use `pip`, `conda`, or `poetry`.
-- **Type & Shape Safety:**
-  - All code must pass `uv run basedpyright`.
-  - Annotate all PyTorch tensors using `jaxtyping` (e.g., `Float[Tensor, "batch seq_len hidden"]`, `Int64[Tensor, "batch"]`) and decorate forward passes/critical functions with `@jaxtyped(typechecker=beartype)` during development/testing.
-- **Linting & Formatting:** Code must pass `uv run ruff check` and `uv run ruff format`.
-- **Python environment:** project uses a miniforge/conda env at `/opt/homebrew/Caskroom/miniforge/base/envs/capstone`. Activate it for all backend runs:
+- **Environment:** The project uses a miniforge/conda environment at `/opt/homebrew/Caskroom/miniforge/base/envs/capstone`. Activate it for all backend runs:
   ```bash
   /opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/
   ```
-- **Git commits:** write detailed, dev-focused commit messages following conventional-commit style (e.g. `fix(scope): summary`). Make theme-focused commits: divide changes so each commit is about one theme. Commit frequently, but do not push, to keep a soft revert option available.
+- **Package management:** Use `conda` or `pip` within the conda environment. Do not use `uv` (not installed).
+- **Linting & Formatting:** Currently no `ruff`, `basedpyright`, or `black` installed in the environment. Use `pytest` with `--tb=short` for quick feedback. Add linting tools via `pip` if needed.
+- **Type checking:** `basedpyright`/`pyright` not available. Rely on runtime testing and manual type annotations where critical.
+- **Git commits:** Write detailed, dev-focused commit messages following conventional-commit style (e.g. `fix(scope): summary`). Make theme-focused commits: divide changes so each commit is about one theme. Commit frequently, but do not push, to keep a soft revert option available.
 
 ## 2. PyTorch & ML Best Practices
 
@@ -32,14 +30,23 @@ You are an expert Staff ML Systems Engineer. Follow these rules strictly on ever
 
 ## 4. Definition of Done
 
-Before finishing any task, verify:
-1. `uv run ruff format --check .`
-2. `uv run ruff check .`
-3. `uv run basedpyright`
-4. `uv run pytest backend/testing/`
-5. Git commit with conventional-commit message describing the change.
+Before finishing any backend task, verify:
+1. `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ -q` — all tests pass
+2. `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ --cov=backend/src --cov-report=term-missing` — coverage >80%
+3. Git commit with conventional-commit message describing the change.
 
 ## 5. Testing
 
 - **Backend tests:** `pytest` with `pytest-cov` in `backend/testing/`. Use the capstone conda environment.
-- **Unittest / coverage:** run `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ --cov=backend/src --cov-report=term-missing` to verify coverage >80%.
+- **Run commands:**
+  - Quick: `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/`
+  - With coverage: `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ --cov=backend/src --cov-report=term-missing`
+- **Coverage target:** >80% for backend source (`backend/src/`).
+
+## 6. Code Style & Patterns
+
+- **Imports:** Group standard library, third-party, and local imports. Use absolute imports from `backend.src` root.
+- **Paths:** Use `src.config.paths` for all data/model/results directory references. Do not hardcode paths.
+- **Logging:** Use `src.utils.logger.get_logger(__name__)` for structured logging.
+- **Error handling:** Catch specific exceptions; avoid bare `except:` clauses. Log errors with context before falling back.
+- **Dead code:** Remove unreachable code (e.g., duplicate `return` statements).
