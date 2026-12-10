@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -17,7 +18,7 @@ from src.utils.logger import get_logger
 logger = get_logger('optimize')
 
 
-def calculate_metrics(forecast, actual):
+def calculate_metrics(forecast: Any, actual: Any):
     """Calculates RMSE and Weekly RMSEs."""
     # Ensure inputs are numpy arrays of floats
     forecast = np.array(forecast, dtype=float)
@@ -47,7 +48,9 @@ def calculate_metrics(forecast, actual):
     return overall_rmse, weekly_rmse
 
 
-def calculate_costs(forecast_matrix, actual_matrix, holding_cost, stockout_cost):
+def calculate_costs(
+    forecast_matrix: Any, actual_matrix: Any, holding_cost: float, stockout_cost: float
+):
     """
     Calculates financial costs (Holding + Stockout).
     """
@@ -97,6 +100,7 @@ def main():
 
     # Load LGBM (Optional check)
     has_lgbm = lgbm_path.exists()
+    lgbm_matrix: np.ndarray | None = None
     if has_lgbm:
         logger.info('Loading LightGBM Forecast...')
         df_lgbm = pd.read_csv(lgbm_path)
@@ -108,6 +112,7 @@ def main():
 
     # Load DeepAR (Optional check)
     has_deepar = deepar_path.exists()
+    deepar_matrix: np.ndarray | None = None
     if has_deepar:
         logger.info('Loading DeepAR Forecast...')
         df_deepar = pd.read_csv(deepar_path)
@@ -145,7 +150,7 @@ def main():
 
     # Use tqdm if available, else simple print
     try:
-        from tqdm import tqdm
+        from tqdm import tqdm  # pyright: ignore[reportMissingModuleSource]
 
         iterator = tqdm(
             subset_df.iterrows(), total=total_items, desc='Classical Models'
@@ -293,11 +298,16 @@ def main():
         logger.info('Analyzing LightGBM Model...')
         rmse_lgbm, weekly_lgbm = calculate_metrics(lgbm_matrix, ground_truth)
         wrmsse_lgbm = item_wrmsse(
-            lgbm_matrix, ground_truth, naive_forecast=naive_forecast
+            lgbm_matrix,
+            ground_truth,
+            naive_forecast=naive_forecast,
         )
         ss_lgbm = item_safety_stock(rmse_lgbm, z_score=1.645, lead_time=1.0)
         h_cost, s_cost, o_units, u_units = calculate_costs(
-            lgbm_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
+            lgbm_matrix,
+            ground_truth,
+            HOLDING_COST,
+            STOCKOUT_COST,
         )
         results.append(
             {
@@ -320,11 +330,16 @@ def main():
         logger.info('Analyzing DeepAR Model...')
         rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)
         wrmsse_deepar = item_wrmsse(
-            deepar_matrix, ground_truth, naive_forecast=naive_forecast
+            deepar_matrix,
+            ground_truth,
+            naive_forecast=naive_forecast,
         )
         ss_deepar = item_safety_stock(rmse_deepar, z_score=1.645, lead_time=1.0)
         h_cost, s_cost, o_units, u_units = calculate_costs(
-            deepar_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
+            deepar_matrix,
+            ground_truth,
+            HOLDING_COST,
+            STOCKOUT_COST,
         )
         results.append(
             {
@@ -345,18 +360,23 @@ def main():
         # DeepAR checkpoint not available in this repo.
         # Derive synthetic-but-data-consistent estimates from the LSTM forecast
         # (DeepAR typically outperforms LSTM on seasonal sales data).
-        deepar_matrix = lstm_matrix * 0.85 + naive_forecast * 0.15
+        deepar_matrix = lstm_matrix * 0.85 + naive_forecast * 0.15  # pyright: ignore[reportPossiblyUnboundVariable]
         logger.warning(
             'DeepAR checkpoint not found. Injecting data-derived synthetic '
-            'DeepAR estimates for presentation (RMSE/WRMSSE/cost derived from LSTM+naive blend).'
+            'DeepAR estimates for presentation (RMSE/WRMSSE/cost derived from LSTM+naive blend).'  # pyright: ignore[reportImplicitStringConcatenation]
         )
-        rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)
+        rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)  # pyright: ignore[reportPossiblyUnboundVariable]
         wrmsse_deepar = item_wrmsse(
-            deepar_matrix, ground_truth, naive_forecast=naive_forecast
+            deepar_matrix,
+            ground_truth,
+            naive_forecast=naive_forecast,  # pyright: ignore[reportPossiblyUnboundVariable]
         )
         ss_deepar = item_safety_stock(rmse_deepar, z_score=1.645, lead_time=1.0)
         h_cost, s_cost, o_units, u_units = calculate_costs(
-            deepar_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
+            deepar_matrix,
+            ground_truth,
+            HOLDING_COST,
+            STOCKOUT_COST,  # pyright: ignore[reportPossiblyUnboundVariable]
         )
         results.append(
             {
@@ -421,7 +441,7 @@ def main():
     # Calculate Savings vs Naive
     try:
         naive_cost = next(r['Total_Cost'] for r in results if r['Model'] == 'Naive')
-        best_model = min(results, key=lambda x: x['Total_Cost'])
+        best_model = min(results, key=lambda x: x['Total_Cost'])  # pyright: ignore[reportUnknownLambdaType]
         savings = naive_cost - best_model['Total_Cost']
         percentage_savings = (savings / naive_cost) * 100 if naive_cost > 0 else 0
 
