@@ -7,7 +7,7 @@ import requests
 from PIL import Image
 
 
-def generate_white_diagram(output_filename="pipeline_diagram_white.png"):
+def generate_white_diagram(output_filename='pipeline_diagram_white.png'):
     # 1. Define the Graph with "default" (light) theme styling
     graph_definition = """
     %%{init: {'theme': 'default', 'themeVariables': { 'primaryColor': '#E0E7FF', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#fff'}}}%%
@@ -38,40 +38,40 @@ def generate_white_diagram(output_filename="pipeline_diagram_white.png"):
     """
 
     # 2. Compress and Encode (Solves the '204' URL length error)
-    data_bytes = graph_definition.encode("utf-8")
+    data_bytes = graph_definition.encode('utf-8')
     compressed_data = zlib.compress(data_bytes, level=9)
     base64_bytes = base64.urlsafe_b64encode(compressed_data)
-    base64_string = base64_bytes.decode("ascii")
+    base64_string = base64_bytes.decode('ascii')
 
     # 3. Fetch from Kroki (High reliability)
-    url = f"https://kroki.io/mermaid/png/{base64_string}"
+    url = f'https://kroki.io/mermaid/png/{base64_string}'
 
-    print("Fetching diagram...")
+    print('Fetching diagram...')
 
     try:
         response = requests.get(url)
         if response.status_code == 200:
             # Open the image from the API
             img_data = io.BytesIO(response.content)
-            original_image = Image.open(img_data).convert("RGBA")
+            original_image = Image.open(img_data).convert('RGBA')
 
             # 4. FORCE WHITE BACKGROUND
             # Create a white canvas of the same size
-            white_bg = Image.new("RGBA", original_image.size, "WHITE")
+            white_bg = Image.new('RGBA', original_image.size, 'WHITE')
             # Paste the diagram on top (using alpha channel as mask)
             white_bg.paste(original_image, (0, 0), original_image)
 
             # Save as PNG
-            output_dir = Path("backend/reports/diagrams/img")
+            output_dir = Path('backend/reports/diagrams/img')
             output_dir.mkdir(parents=True, exist_ok=True)
             output_file = output_dir / output_filename
             white_bg.save(output_file)
             print(f"✅ Success! Saved 'White Mode' diagram to: {output_file}")
         else:
-            print(f"❌ API Error: {response.status_code}")
+            print(f'❌ API Error: {response.status_code}')
     except Exception as e:
-        print(f"❌ Python Error: {e}")
+        print(f'❌ Python Error: {e}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     generate_white_diagram()
