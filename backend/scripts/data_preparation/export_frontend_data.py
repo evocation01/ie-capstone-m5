@@ -41,7 +41,7 @@ def main():
     history_cols = all_d_cols[-118:-28]  # 90 days of history + 28 validation
 
     # Items to export - dynamically selected by total sales volume
-    top_ids = select_top_skus(df_actual, args.top_n)
+    top_ids = select_top_skus(df_actual, int(args.top_n))
 
     data = {}
 

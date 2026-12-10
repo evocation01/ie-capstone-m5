@@ -1,9 +1,9 @@
 import sys
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike
 
 # Add backend root to sys.path
 project_root = Path(__file__).resolve().parents[2]
@@ -18,7 +18,7 @@ from src.utils.logger import get_logger
 logger = get_logger('optimize')
 
 
-def calculate_metrics(forecast: Any, actual: Any):
+def calculate_metrics(forecast: ArrayLike, actual: ArrayLike):
     """Calculates RMSE and Weekly RMSEs."""
     # Ensure inputs are numpy arrays of floats
     forecast = np.array(forecast, dtype=float)
@@ -49,7 +49,10 @@ def calculate_metrics(forecast: Any, actual: Any):
 
 
 def calculate_costs(
-    forecast_matrix: Any, actual_matrix: Any, holding_cost: float, stockout_cost: float
+    forecast_matrix: ArrayLike,
+    actual_matrix: ArrayLike,
+    holding_cost: float,
+    stockout_cost: float,
 ):
     """
     Calculates financial costs (Holding + Stockout).

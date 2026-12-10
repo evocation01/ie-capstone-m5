@@ -1,8 +1,10 @@
 from pathlib import Path
-from typing import Any
 
 import joblib
 import lightgbm as lgb
+import numpy as np
+import pandas as pd
+from numpy.typing import NDArray
 
 from src.utils.logger import get_logger
 
@@ -26,7 +28,13 @@ class BaselineModel:
         }
         self.model = None
 
-    def train(self, X_train: Any, y_train: Any, X_val: Any, y_val: Any):  # noqa: N803
+    def train(
+        self,
+        X_train: NDArray[np.floating] | pd.DataFrame,  # noqa: N803
+        y_train: NDArray[np.floating] | pd.Series,
+        X_val: NDArray[np.floating] | pd.DataFrame,  # noqa: N803
+        y_val: NDArray[np.floating] | pd.Series,
+    ):
         """
         Trains the LightGBM model with early stopping.
         """
@@ -47,7 +55,7 @@ class BaselineModel:
         )
         logger.info('Training complete.')
 
-    def predict(self, X: Any):  # noqa: N803
+    def predict(self, X: NDArray[np.floating] | pd.DataFrame) -> NDArray[np.floating]:  # noqa: N803
         if self.model is None:
             raise RuntimeError('Model not trained yet. Call train() first.')
         return self.model.predict(X)
