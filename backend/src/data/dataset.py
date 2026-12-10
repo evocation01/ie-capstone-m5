@@ -1,9 +1,10 @@
+from typing import Final
+
 import numpy as np
 import polars as pl
 import torch
-from torch.utils.data import Dataset
-from typing import Final
 from numpy.typing import NDArray
+from torch.utils.data import Dataset
 
 from src.utils.logger import get_logger
 
@@ -63,7 +64,6 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         valid_starts_per_series = self.series_len - self.seq_len
         return valid_starts_per_series * self.num_series
 
-    @override
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:  # pyright: ignore[reportImplicitOverride, reportUntypedFunctionDecorator]
         """
         Returns a tuple (x_seq, y_target)
