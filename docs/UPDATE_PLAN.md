@@ -58,14 +58,13 @@ The project is deployed on Vercel at the production URL (check Vercel dashboard 
 |----------|--------|-----------|
 | **P0 — Pre-launch** | Disable Vercel Deployment Protection (or verify bypass works) | Allow public access for CV/portfolio links. |
 | **P0** | Verify `frontend/vercel.json` Root Directory = `frontend` in Vercel dashboard | Ensure correct monorepo deployment. |
-| **P1** | Run full E2E test suite locally: `cd frontend && pnpm dev` (in background) → `npx playwright test` | Catch regressions before production deploys. |
-| **P1** | Add CI pipeline (GitHub Actions): lint → build → vitest → playwright → deploy on merge to `main` | Automate QA; prevent broken deploys. |
+| **P1** | Add CI pipeline (GitHub Actions): lint → typecheck → test (pytest/vitest) → e2e (playwright) → build → deploy | Automate QA; prevent broken deploys. |
+| **P1** | Add `backend/requirements.txt` (pinned ML stack) | Enable full backend test suite in CI. |
 | **P2** | Expand Vitest coverage: test SidebarLayout, Skeleton, utility functions (`cn`, date helpers) | Increase unit test coverage from 1 component to >50%. |
 | **P2** | Expand Playwright tests: data loading, SKU dropdown interaction, slider drag, chart tooltips | Validate interactive features end-to-end. |
-| **P2** | Backend test env automation: add `requirements.txt` or `environment.yml` for CI to install pandas/statsmodels/prophet | Enable full backend test suite in CI. |
 | **P3** | Resilience simulation tab (data poisoning / adversarial shocks) | Demonstrate robustness to noisy/corrupted inputs — differentiates portfolio. |
 
-**Recommendation:** Prioritize **P0–P1** immediately (deployment protection + CI). The project is production-ready; automated CI/CD is the highest-leverage QA investment. **P2** (test coverage) can be done incrementally. **P3** (resilience) is a differentiator for admissions/interviews.
+**Recommendation:** Prioritize **P0–P1** immediately (deployment protection + CI + requirements.txt). The project is production-ready with CI/CD pipeline and dependency manifest; automated CI/CD is the highest-leverage QA investment. **P2** (test coverage) can be done incrementally. **P3** (resilience) is a differentiator for admissions/interviews.
 
 ---
 
@@ -93,9 +92,12 @@ The project is deployed on Vercel at the production URL (check Vercel dashboard 
 
 - **Frontend unit tests:** Run headless (jsdom). No dev server needed: `cd frontend && pnpm test`.
 - **Frontend E2E tests:** Playwright auto-provisions `pnpm dev` on port 3002 via `webServer` in `playwright.config.ts`. No manual server start required.
-- **Backend tests:** Require `pandas`, `polars`, `lightgbm`, `statsmodels`, `prophet`, `xgboost`, `torch`, `pytest`, `pytest-cov`. Use the capstone conda environment:
+- **Backend tests:** Require `pandas`, `polars`, `lightgbm`, `statsmodels`, `prophet`, `xgboost`, `torch`, `pytest`, `pytest-cov`. Use the capstone conda environment or install via `backend/requirements.txt` for CI:
   ```bash
+  # Local (conda)
   /opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/
+  # CI (pip via requirements.txt)
+  pip install -r backend/requirements.txt && python -m pytest backend/testing/
   ```
 
 ### Coverage Status
