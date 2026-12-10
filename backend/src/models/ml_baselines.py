@@ -1,11 +1,19 @@
 import logging
-from typing import Any
+from typing import Final, Any, Protocol
 
 import numpy as np
 import pandas as pd
-from prophet import Prophet
+from prophet import Prophet  # pyright: ignore[reportMissingTypeStubs]
 from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
+from numpy.typing import NDArray
+
+
+class _SklearnModel(Protocol):
+    """Protocol for sklearn-like models with fit/predict."""
+
+    def fit(self, X: pd.DataFrame, y: pd.Series) -> None: ...
+    def predict(self, X: pd.DataFrame) -> NDArray[np.float64]: ...
 
 
 class SimpleMLForecaster:
@@ -14,11 +22,14 @@ class SimpleMLForecaster:
     using simple lag-based features.
     """
 
+    history: Final[pd.Series]
+    horizon: Final[int]
+
     def __init__(self, history: pd.Series, horizon: int = 28):
         self.history = history.copy()
         self.horizon = horizon
 
-    def _prepare_features(self, series: pd.Series):
+    def _prepare_features(self, series: pd.Series) -> pd.DataFrame:
         """Creates simple lag and rolling features for a single series."""
         df = pd.DataFrame(series)
         df.columns = ['target']
@@ -33,10 +44,10 @@ class SimpleMLForecaster:
 
         return df.dropna()
 
-    def _recursive_forecast(self, model: Any):
+    def _recursive_forecast(self, model: _SklearnModel):
         """Forecasting step-by-step to handle lags of predicted values."""
         current_series = self.history.tolist()
-        predictions = []
+        predictions: list[float] = []
 
         for _ in range(self.horizon):
             # Use same feature logic as training
@@ -97,6 +108,9 @@ class SimpleMLForecaster:
 class ProphetForecaster:
     """Facebook Prophet (Tier 2)"""
 
+    df: Final[pd.DataFrame]
+    horizon: Final[int]
+
     def __init__(self, history: pd.Series, horizon: int = 28):
         # Prophet expects columns 'ds' (datestamp) and 'y' (value)
         self.df = history.reset_index()
@@ -110,9 +124,9 @@ class ProphetForecaster:
         try:
             # We disable seasonality/daily for speed on the small benchmark
             model = Prophet(
-                yearly_seasonality=False,
-                weekly_seasonality=True,
-                daily_seasonality=False,
+                yearly_seasonality=False,  # pyright: ignore[reportArgumentType]
+                weekly_seasonality=True,  # pyright: ignore[reportArgumentType]
+                daily_seasonality=False,  # pyright: ignore[reportArgumentType]
             )
             model.fit(self.df)
 

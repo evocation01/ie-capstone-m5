@@ -113,7 +113,7 @@ def main():
         rich_df = prepare_features(current_df, cal, prices)
 
         # 3. Filter to only the day we are predicting
-        day_df = rich_df.filter(pl.col('d') == target_d)  # pyright: ignore[reportPossiblyUnboundVariable]
+        day_df = rich_df.filter(pl.col('d') == target_d)
 
         # Prepare features for LightGBM
         features = [
@@ -162,7 +162,7 @@ def main():
     # 6. Format Output
     forecast_array = np.array(forecasts).T
     out_df = pd.DataFrame(forecast_array, columns=[f'F{i}' for i in range(1, 29)])
-    out_df['id'] = day_df['id'].to_list()  # Uses the sorted IDs from day_df  # pyright: ignore[reportPossiblyUnboundVariable]
+    out_df['id'] = day_df['id'].to_list()  # Uses the sorted IDs from day_df
 
     # Save
     out_path = paths.FORECASTS_DIR / 'forecast_lgbm.csv'

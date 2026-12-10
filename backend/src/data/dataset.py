@@ -2,14 +2,18 @@ import numpy as np
 import polars as pl
 import torch
 from torch.utils.data import Dataset
+from typing import Final
+from numpy.typing import NDArray
 
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-class M5Dataset(Dataset):
-    def __init__(self, data: pl.DataFrame, seq_len: int = 90):
+class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
+    """Custom PyTorch Dataset for M5 Forecasting."""
+
+    def __init__(self, data: pl.DataFrame, seq_len: int = 90) -> None:
         """
         Custom PyTorch Dataset for M5 Forecasting.
 
@@ -17,7 +21,7 @@ class M5Dataset(Dataset):
             data (pl.DataFrame): The feature-rich dataframe.
             seq_len (int): Lookback window size (how many past days to feed the LSTM).
         """
-        self.seq_len = seq_len
+        self.seq_len: Final[int] = seq_len
 
         # 1. Pre-process Data for fast indexing
         # We need to group data by time series ID (item_id + store_id)
@@ -29,16 +33,16 @@ class M5Dataset(Dataset):
         # Select only necessary columns
         # We assume features are already numerical/categorical encoded
         # Features: Lags, Price, Calendar
-        self.feature_cols = [
+        self.feature_cols: Final[list[str]] = [
             c for c in data.columns if c not in ['sales', 'date', 'id']
         ]
-        self.target_col = 'sales'
+        self.target_col: Final[str] = 'sales'
 
         # Convert to numpy for speed
         # Note: This puts the WHOLE dataset in RAM as numpy arrays.
         # If 30GB is tight, we might need a more complex memory-mapped approach later.
-        self.X = data.select(self.feature_cols).to_numpy().astype(np.float32)
-        self.y = data.select(self.target_col).to_numpy().astype(np.float32)
+        self.X: Final[NDArray[np.float32]] = data.select(self.feature_cols).to_numpy().astype(np.float32)
+        self.y: Final[NDArray[np.float32]] = data.select(self.target_col).to_numpy().astype(np.float32)
 
         # We need to know where each time series starts and ends
         # Since we sorted by ID + Date in make_features.py, we can find indices easily
@@ -46,8 +50,8 @@ class M5Dataset(Dataset):
         # Assuming all series have same length (1913 days)
         series_ids = data.select('id').to_series()
         unique_ids = series_ids.unique()
-        self.num_series = len(unique_ids)
-        self.series_len = len(data) // self.num_series
+        self.num_series: Final[int] = len(unique_ids)
+        self.series_len: Final[int] = len(data) // self.num_series
 
         logger.info(
             f'Dataset Ready. Series: {self.num_series}, Length per series: {self.series_len}'
@@ -59,7 +63,8 @@ class M5Dataset(Dataset):
         valid_starts_per_series = self.series_len - self.seq_len
         return valid_starts_per_series * self.num_series
 
-    def __getitem__(self, idx: int):
+    @override
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:  # pyright: ignore[reportImplicitOverride, reportUntypedFunctionDecorator]
         """
         Returns a tuple (x_seq, y_target)
         idx is a flat index from 0 to len(dataset).
@@ -78,7 +83,7 @@ class M5Dataset(Dataset):
         end_row = start_row + self.seq_len
 
         # Get the sequence
-        x_seq = self.X[start_row:end_row]  # Shape: (seq_len, num_features)
+        x_seq: NDArray[np.float32] = self.X[start_row:end_row]  # Shape: (seq_len, num_features)
 
         # Target is the value at the END of the sequence (predicting t using t-seq_len ... t-1)
         # Or predicting t+1? Let's predict the NEXT value after the sequence.
@@ -88,6 +93,6 @@ class M5Dataset(Dataset):
         if target_row >= len(self.y):
             target_row = len(self.y) - 1
 
-        y_target = self.y[target_row]  # Shape: (1,)
+        y_target: np.float32 = self.y[target_row]  # Shape: (1,)
 
         return torch.tensor(x_seq), torch.tensor(y_target)

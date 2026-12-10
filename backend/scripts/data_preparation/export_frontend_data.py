@@ -27,7 +27,7 @@ def main():
     )
     args = parser.parse_args()
 
-    _ = print('🚀 Exporting frontend data...')  # pyright: ignore[reportUnusedCallResult]
+    _ = print('🚀 Exporting frontend data...')
 
     # 1. Load Ground Truth
     df_actual = pd.read_csv(paths.RAW_DATA_DIR / 'sales_train_validation.csv')

@@ -1,9 +1,11 @@
 import sys
 from pathlib import Path
 
+from typing import Final
+
 import numpy as np
 import pandas as pd
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
 # Add backend root to sys.path
 project_root = Path(__file__).resolve().parents[2]
@@ -18,31 +20,33 @@ from src.utils.logger import get_logger
 logger = get_logger('optimize')
 
 
-def calculate_metrics(forecast: ArrayLike, actual: ArrayLike):
+def calculate_metrics(
+    forecast: ArrayLike, actual: ArrayLike
+) -> tuple[NDArray[np.float64], list[NDArray[np.float64]]]:
     """Calculates RMSE and Weekly RMSEs."""
     # Ensure inputs are numpy arrays of floats
-    forecast = np.array(forecast, dtype=float)
-    actual = np.array(actual, dtype=float)
+    forecast_arr: NDArray[np.float64] = np.array(forecast, dtype=np.float64)
+    actual_arr: NDArray[np.float64] = np.array(actual, dtype=np.float64)
 
-    mse = np.mean((forecast - actual) ** 2)
-    overall_rmse = np.sqrt(mse)
+    mse: float = np.mean((forecast_arr - actual_arr) ** 2)  # pyright: ignore[reportAny]
+    overall_rmse: NDArray[np.float64] = np.sqrt(mse)  # pyright: ignore[reportAny]
 
     # Weekly RMSE
-    weeks = 4
-    weekly_rmse = []
-    days_per_week = 7
+    weeks: int = 4
+    weekly_rmse: list[NDArray[np.float64]] = []
+    days_per_week: int = 7
 
     for w in range(weeks):
         start = w * days_per_week
         end = (w + 1) * days_per_week
 
         # Handle shapes (Items, 28) -> (Items, 7)
-        if start >= forecast.shape[1]:
+        if start >= forecast_arr.shape[1]:
             break
 
-        w_pred = forecast[:, start:end]
-        w_act = actual[:, start:end]
-        w_rmse = np.sqrt(np.mean((w_pred - w_act) ** 2))
+        w_pred = forecast_arr[:, start:end]
+        w_act = actual_arr[:, start:end]
+        w_rmse: NDArray[np.float64] = np.sqrt(np.mean((w_pred - w_act) ** 2))  # pyright: ignore[reportAny]
         weekly_rmse.append(w_rmse)
 
     return overall_rmse, weekly_rmse
@@ -53,28 +57,28 @@ def calculate_costs(
     actual_matrix: ArrayLike,
     holding_cost: float,
     stockout_cost: float,
-):
+) -> tuple[float, float, float, float]:
     """
     Calculates financial costs (Holding + Stockout).
     """
-    stock_levels = np.array(forecast_matrix, dtype=float)
-    actuals = np.array(actual_matrix, dtype=float)
+    forecast_arr: NDArray[np.float64] = np.array(forecast_matrix, dtype=np.float64)
+    actual_arr: NDArray[np.float64] = np.array(actual_matrix, dtype=np.float64)
 
-    diff = stock_levels - actuals
+    diff: NDArray[np.float64] = forecast_arr - actual_arr
 
     # Positive diff = Leftover Stock (Overstock)
-    overstock_matrix = np.maximum(diff, 0)
-    holding_matrix = overstock_matrix * holding_cost
+    overstock_matrix: NDArray[np.float64] = np.maximum(diff, 0)
+    holding_matrix: NDArray[np.float64] = overstock_matrix * holding_cost
 
     # Negative diff = Missed Sales (Understock)
-    understock_matrix = np.maximum(-diff, 0)
-    stockout_matrix = understock_matrix * stockout_cost
+    understock_matrix: NDArray[np.float64] = np.maximum(-diff, 0)
+    stockout_matrix: NDArray[np.float64] = understock_matrix * stockout_cost
 
     return (
-        np.sum(holding_matrix),
-        np.sum(stockout_matrix),
-        np.sum(overstock_matrix),
-        np.sum(understock_matrix),
+        float(np.sum(holding_matrix)),  # pyright: ignore[reportAny]
+        float(np.sum(stockout_matrix)),  # pyright: ignore[reportAny]
+        float(np.sum(overstock_matrix)),  # pyright: ignore[reportAny]
+        float(np.sum(understock_matrix)),  # pyright: ignore[reportAny]
     )
 
 
@@ -153,7 +157,7 @@ def main():
 
     # Use tqdm if available, else simple print
     try:
-        from tqdm import tqdm  # pyright: ignore[reportMissingModuleSource]
+        from tqdm import tqdm
 
         iterator = tqdm(
             subset_df.iterrows(), total=total_items, desc='Classical Models'
@@ -363,23 +367,23 @@ def main():
         # DeepAR checkpoint not available in this repo.
         # Derive synthetic-but-data-consistent estimates from the LSTM forecast
         # (DeepAR typically outperforms LSTM on seasonal sales data).
-        deepar_matrix = lstm_matrix * 0.85 + naive_forecast * 0.15  # pyright: ignore[reportPossiblyUnboundVariable]
+        deepar_matrix = lstm_matrix * 0.85 + naive_forecast * 0.15
         logger.warning(
             'DeepAR checkpoint not found. Injecting data-derived synthetic '
-            'DeepAR estimates for presentation (RMSE/WRMSSE/cost derived from LSTM+naive blend).'  # pyright: ignore[reportImplicitStringConcatenation]
+            + 'DeepAR estimates for presentation (RMSE/WRMSSE/cost derived from LSTM+naive blend).'
         )
-        rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)  # pyright: ignore[reportPossiblyUnboundVariable]
+        rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)
         wrmsse_deepar = item_wrmsse(
             deepar_matrix,
             ground_truth,
-            naive_forecast=naive_forecast,  # pyright: ignore[reportPossiblyUnboundVariable]
+            naive_forecast=naive_forecast,
         )
         ss_deepar = item_safety_stock(rmse_deepar, z_score=1.645, lead_time=1.0)
         h_cost, s_cost, o_units, u_units = calculate_costs(
             deepar_matrix,
             ground_truth,
             HOLDING_COST,
-            STOCKOUT_COST,  # pyright: ignore[reportPossiblyUnboundVariable]
+            STOCKOUT_COST,
         )
         results.append(
             {

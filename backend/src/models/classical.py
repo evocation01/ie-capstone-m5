@@ -1,11 +1,12 @@
 import logging
+from typing import Final
 
 import numpy as np
 import pandas as pd
-import pmdarima as pm
-from statsmodels.tsa.arima.model import ARIMA
-from statsmodels.tsa.exponential_smoothing.ets import ETSModel
-from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
+import pmdarima as pm  # pyright: ignore[reportMissingTypeStubs]
+from statsmodels.tsa.arima.model import ARIMA  # pyright: ignore[reportMissingTypeStubs]
+from statsmodels.tsa.exponential_smoothing.ets import ETSModel  # pyright: ignore[reportMissingTypeStubs]
+from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing  # pyright: ignore[reportMissingTypeStubs]
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +15,9 @@ class ClassicalForecaster:
     """
     Implements Tier 1 (Excel-like) and Tier 2 (ARIMA) forecasting methods.
     """
+
+    history: Final[pd.Series]
+    horizon: Final[int]
 
     def __init__(self, history: pd.Series, horizon: int = 28):
         self.history = history
