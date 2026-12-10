@@ -1,0 +1,40 @@
+# Backend ML dependencies for CI
+# Generated from capstone conda environment
+
+# Core ML/Data
+pandas==2.3.1
+polars==1.28.1
+numpy==2.2.6
+scikit-learn==1.7.2
+
+# ML Models
+lightgbm==4.6.0
+xgboost==3.0.2
+statsmodels==0.14.5
+prophet==1.2.1
+pmdarima==2.0.4
+
+# Deep Learning
+torch==2.6.0
+torchvision==0.21.0
+torchaudio==2.6.0
+pytorch-lightning==1.9.5
+
+# API & Utilities
+fastapi==0.121.2
+uvicorn==0.38.0
+pydantic==2.10.6
+pydantic-settings==2.9.0
+
+# Visualization
+matplotlib==3.10.7
+seaborn==0.13.2
+
+# Testing
+pytest==9.0.3
+pytest-cov==7.1.0
+coverage==7.14.1
+
+# Development
+ruff==0.17.6
+basedpyright==1.40.2
