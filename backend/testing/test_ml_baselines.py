@@ -17,7 +17,7 @@ class TestSimpleMLForecaster:
         """Test feature preparation with sufficient data (needs > 28 rows)."""
         history = pd.Series([float(i) for i in range(50)])
         forecaster = SimpleMLForecaster(history)
-        df = forecaster._prepare_features(history)
+        df = forecaster._prepare_features(history)  # pyright: ignore[reportPrivateUsage]
         assert len(df) > 0
         assert 'lag_1' in df.columns
         assert 'roll_mean_7' in df.columns
@@ -28,7 +28,7 @@ class TestSimpleMLForecaster:
         short = pd.Series([1.0, 2.0, 3.0])
 
         forecaster = SimpleMLForecaster(short)
-        result = forecaster._prepare_features(short)
+        result = forecaster._prepare_features(short)  # pyright: ignore[reportPrivateUsage]
         # Should have at most 3-28 = negative, so at most few rows
         assert len(result) >= 0
 

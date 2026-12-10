@@ -26,7 +26,7 @@ logger = get_logger('predict')
 SCALER_STATS = {}
 
 
-def prepare_features(df, cal, prices):
+def prepare_features(df: pl.DataFrame, cal: pl.DataFrame, prices: pl.DataFrame):
     """
     Re-runs feature engineering on a specific dataframe subset.
     """
@@ -44,7 +44,7 @@ def prepare_features(df, cal, prices):
     return df
 
 
-def clean_and_encode(df, is_training_stats=False):
+def clean_and_encode(df: pl.DataFrame, is_training_stats: bool = False):
     """
     Applies cleaning/encoding.
     Uses global SCALER_STATS for normalization to ensure consistency.

@@ -29,7 +29,7 @@ class ClassicalForecaster:
         ma = self.history.iloc[-window:].mean()
         return pd.Series([ma] * self.horizon)
 
-    def weighted_moving_average(self, weights=None) -> pd.Series:
+    def weighted_moving_average(self, weights: list[float] | None = None) -> pd.Series:
         """
         Weighted Moving Average.
         Weights should sum to 1 and be ordered from most recent to oldest.
@@ -91,7 +91,7 @@ class ClassicalForecaster:
             logger.exception(f'Holt-Winters fit failed: {e}')
             return self.holt_linear()
 
-    def arima(self, order=(1, 1, 1)) -> pd.Series:
+    def arima(self, order: tuple[int, int, int] = (1, 1, 1)) -> pd.Series:
         """
         ARIMA Model (Tier 2).
         Default order (1,1,1) is a basic starting point.

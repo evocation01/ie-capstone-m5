@@ -1,6 +1,7 @@
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 # Add 'src' to python path so imports work when running from scripts/
 sys.path.append(str(Path(__file__).parents[2]))
@@ -12,7 +13,7 @@ from src.utils.logger import get_logger
 logger = get_logger('preprocess')
 
 
-def main(args):
+def main(_args: Any):
     logger.info('Starting data preprocessing pipeline...')
 
     # 1. Process Sales Data (The Big One)

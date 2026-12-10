@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import joblib
 import lightgbm as lgb
@@ -9,7 +10,7 @@ logger = get_logger(__name__)
 
 
 class BaselineModel:
-    def __init__(self, params=None):
+    def __init__(self, params: dict | None = None):
         self.params = params or {
             'objective': 'regression',
             'metric': 'rmse',
@@ -25,7 +26,7 @@ class BaselineModel:
         }
         self.model = None
 
-    def train(self, X_train, y_train, X_val, y_val):  # noqa: N803
+    def train(self, X_train: Any, y_train: Any, X_val: Any, y_val: Any):  # noqa: N803
         """
         Trains the LightGBM model with early stopping.
         """
@@ -46,7 +47,7 @@ class BaselineModel:
         )
         logger.info('Training complete.')
 
-    def predict(self, X):  # noqa: N803
+    def predict(self, X: Any):  # noqa: N803
         if self.model is None:
             raise RuntimeError('Model not trained yet. Call train() first.')
         return self.model.predict(X)

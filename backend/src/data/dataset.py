@@ -59,7 +59,7 @@ class M5Dataset(Dataset):
         valid_starts_per_series = self.series_len - self.seq_len
         return valid_starts_per_series * self.num_series
 
-    def __getitem__(self, idx):
+    def __getitem__(self, idx: int):
         """
         Returns a tuple (x_seq, y_target)
         idx is a flat index from 0 to len(dataset).

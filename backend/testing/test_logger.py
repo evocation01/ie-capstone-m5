@@ -1,6 +1,7 @@
 import logging
 import sys
 from pathlib import Path
+from typing import Any
 
 project_root = Path(__file__).resolve().parents[1]
 sys.path.append(str(project_root))
@@ -30,13 +31,13 @@ class TestGetLogger:
         logger = get_logger('test_logger_level_check', log_level=logging.WARNING)
         assert logger.level == logging.WARNING
 
-    def test_logger_outputs_message(self, capsys):
+    def test_logger_outputs_message(self, capsys: Any):
         logger = get_logger('test_logger_output')
         logger.info('test message')
         captured = capsys.readouterr()
         assert 'test message' in captured.out
 
-    def test_logger_name_in_output(self, capsys):
+    def test_logger_name_in_output(self, capsys: Any):
         logger = get_logger('my_test_logger')
         logger.info('hello')
         captured = capsys.readouterr()

@@ -13,7 +13,7 @@ from src.utils.logger import get_logger
 logger = get_logger('validate_outputs')
 
 
-def check_forecast_file(name, path):
+def check_forecast_file(name: str, path: Path):
     """Checks a forecast CSV file for correctness."""
     logger.info(f'Checking {name} at {path}...')
     if not path.exists():
@@ -58,7 +58,7 @@ def check_forecast_file(name, path):
         return False
 
 
-def check_optimization_summary(path):
+def check_optimization_summary(path: Path):
     """Checks the optimization summary CSV file."""
     logger.info(f'Checking Optimization Summary at {path}...')
     if not path.exists():

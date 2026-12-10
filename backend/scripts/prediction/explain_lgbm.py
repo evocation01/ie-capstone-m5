@@ -52,7 +52,7 @@ def main():
         X[col] = X[col].astype('category').cat.codes
 
     # Convert entirely to float
-    X = X.astype(float)
+    X = X.astype(float)  # pyright: ignore[reportConstantRedefinition]
 
     logger.info(f'Calculating SHAP values for {len(X)} samples...')
 

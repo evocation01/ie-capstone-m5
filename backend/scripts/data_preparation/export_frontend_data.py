@@ -22,12 +22,12 @@ def select_top_skus(df_actual: pd.DataFrame, top_n: int = 5) -> list:
 
 def main():
     parser = argparse.ArgumentParser(description='Export forecast data for frontend')
-    parser.add_argument(
+    parser.add_argument(  # pyright: ignore[reportUnusedCallResult]
         '--top-n', type=int, default=5, help='Number of top SKUs to export'
     )
     args = parser.parse_args()
 
-    print('🚀 Exporting frontend data...')
+    _ = print('🚀 Exporting frontend data...')  # pyright: ignore[reportUnusedCallResult]
 
     # 1. Load Ground Truth
     df_actual = pd.read_csv(paths.RAW_DATA_DIR / 'sales_train_validation.csv')

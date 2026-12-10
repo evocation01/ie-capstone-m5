@@ -89,7 +89,7 @@ def main():
     logger.info('Creating TimeSeriesDataSet...')
 
     training = TimeSeriesDataSet(
-        df[lambda x: x.time_idx <= training_cutoff],
+        df[lambda x: x.time_idx <= training_cutoff],  # pyright: ignore[reportUnknownLambdaType]
         time_idx='time_idx',
         target='sales',
         group_ids=['id'],

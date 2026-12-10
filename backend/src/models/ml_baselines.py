@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -32,7 +33,7 @@ class SimpleMLForecaster:
 
         return df.dropna()
 
-    def _recursive_forecast(self, model):
+    def _recursive_forecast(self, model: Any):
         """Forecasting step-by-step to handle lags of predicted values."""
         current_series = self.history.tolist()
         predictions = []

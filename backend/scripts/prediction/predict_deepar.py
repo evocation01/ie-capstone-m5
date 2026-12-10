@@ -89,7 +89,7 @@ def main():
     training_cutoff = df['time_idx'].max() - max_prediction_length
 
     training = TimeSeriesDataSet(
-        df[lambda x: x.time_idx <= training_cutoff],
+        df[lambda x: x.time_idx <= training_cutoff],  # pyright: ignore[reportUnknownLambdaType]
         time_idx='time_idx',
         target='sales',
         group_ids=['id'],

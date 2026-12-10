@@ -32,7 +32,7 @@ def main():
 
     # Create a temporary column for grouping
     # We take the first two parts of the split string (e.g., "FOODS", "1") and join them
-    df['group'] = df['id'].apply(lambda x: '_'.join(x.split('_')[:2]))
+    df['group'] = df['id'].apply(lambda x: '_'.join(x.split('_')[:2]))  # pyright: ignore[reportUnknownLambdaType]
 
     groups = df['group'].unique()
     logger.info(f'Found groups: {groups}')

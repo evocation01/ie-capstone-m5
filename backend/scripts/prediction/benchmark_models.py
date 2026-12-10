@@ -87,7 +87,7 @@ def main():
 
     # Progress Bar
     try:
-        from tqdm import tqdm
+        from tqdm import tqdm  # pyright: ignore[reportMissingModuleSource]
 
         iterator = tqdm(pdf.iterrows(), total=len(pdf), desc='Benchmarking')
     except ImportError:

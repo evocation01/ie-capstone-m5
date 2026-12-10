@@ -154,7 +154,7 @@ def validate_store(store_id: str):
 
 def main():
     parser = argparse.ArgumentParser(description='Validate LightGBM on multiple stores')
-    parser.add_argument(
+    parser.add_argument(  # pyright: ignore[reportUnusedCallResult]
         '--stores',
         nargs='+',
         default=['CA_1', 'CA_2', 'CA_3'],
@@ -172,13 +172,13 @@ def main():
 
     # Summary
     if results:
-        logger.info('\n📊 Multi-Store Validation Summary:')
+        _ = logger.info('\n📊 Multi-Store Validation Summary:')
         logger.info('-' * 80)
         for result in results:
             logger.info(
                 f'Store {result["store_id"]:>6}: RMSE={result["rmse"]:.3f}, '
                 f'Total Cost=${result["total_cost"]:,.0f}, '
-                f'Samples={result["sample_count"]}'
+                f'Samples={result["sample_count"]}'  # pyright: ignore[reportImplicitStringConcatenation]
             )
 
         # Check consistency

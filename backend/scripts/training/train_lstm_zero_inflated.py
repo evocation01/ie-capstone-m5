@@ -1,6 +1,7 @@
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 import pytorch_lightning as pl_lightning
@@ -21,7 +22,7 @@ warnings.filterwarnings('ignore')
 
 
 class TimeSeriesDataset(Dataset):
-    def __init__(self, data, seq_length=90, pred_length=28):
+    def __init__(self, data: pl.DataFrame, seq_length: int = 90, pred_length: int = 28):
         self.data = data
         self.seq_length = seq_length
         self.pred_length = pred_length
@@ -50,7 +51,7 @@ class TimeSeriesDataset(Dataset):
     def __len__(self):
         return len(self.sequences)
 
-    def __getitem__(self, idx):
+    def __getitem__(self, idx: int):
         seq, target = self.sequences[idx]
         return seq, target
 
@@ -61,12 +62,12 @@ print('Dataset class defined')
 class LSTMForecaster(pl_lightning.LightningModule):
     def __init__(
         self,
-        input_size=1,
-        hidden_size=64,
-        num_layers=2,
-        output_size=28,
-        dropout=0.1,
-        learning_rate=1e-3,
+        input_size: int = 1,
+        hidden_size: int = 64,
+        num_layers: int = 2,
+        output_size: int = 28,
+        dropout: float = 0.1,
+        learning_rate: float = 1e-3,
     ):
         super().__init__()
         self.save_hyperparameters()
@@ -80,7 +81,7 @@ class LSTMForecaster(pl_lightning.LightningModule):
         )
         self.fc = nn.Linear(hidden_size, output_size)
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor):
         # x shape: (batch, seq_len)
         lstm_out, _ = self.lstm(
             x.unsqueeze(-1)
@@ -89,14 +90,14 @@ class LSTMForecaster(pl_lightning.LightningModule):
         output = self.fc(last_hidden)  # (batch, output_size)
         return output  # Return log-transformed predictions
 
-    def training_step(self, batch, batch_idx):
+    def training_step(self, batch: Any, _batch_idx: int):
         x, y = batch  # x: (batch, seq_len), y: (batch, pred_len)
         y_hat = self(x)  # (batch, pred_len)
         loss = nn.MSELoss()(y_hat, y)
         self.log('train_loss', loss)
         return loss
 
-    def validation_step(self, batch, batch_idx):
+    def validation_step(self, batch: Any, _batch_idx: int):
         x, y = batch
         y_hat = self(x)
         loss = nn.MSELoss()(y_hat, y)

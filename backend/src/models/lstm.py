@@ -1,8 +1,16 @@
+from typing import Any
+
 import torch.nn as nn
 
 
 class M5LSTM(nn.Module):
-    def __init__(self, num_features, hidden_dim=64, num_layers=2, dropout=0.2):
+    def __init__(
+        self,
+        num_features: int,
+        hidden_dim: int = 64,
+        num_layers: int = 2,
+        dropout: float = 0.2,
+    ):
         """
         Standard LSTM for Time Series Forecasting.
         """
@@ -25,7 +33,7 @@ class M5LSTM(nn.Module):
         # Maps the final hidden state to a single sales prediction
         self.fc = nn.Linear(hidden_dim, 1)
 
-    def forward(self, x):
+    def forward(self, x: Any):
         # x shape: (batch_size, seq_len, num_features)
 
         # Initialize hidden and cell states (optional, PyTorch does this by default)

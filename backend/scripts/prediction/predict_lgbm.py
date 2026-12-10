@@ -21,7 +21,7 @@ from src.utils.logger import get_logger
 logger = get_logger('predict_lgbm')
 
 
-def prepare_features(df, cal, prices):
+def prepare_features(df: pl.DataFrame, cal: pl.DataFrame, prices: pl.DataFrame):
     """
     Re-runs feature engineering on a specific dataframe subset.
     """
@@ -113,7 +113,7 @@ def main():
         rich_df = prepare_features(current_df, cal, prices)
 
         # 3. Filter to only the day we are predicting
-        day_df = rich_df.filter(pl.col('d') == target_d)
+        day_df = rich_df.filter(pl.col('d') == target_d)  # pyright: ignore[reportPossiblyUnboundVariable]
 
         # Prepare features for LightGBM
         features = [
@@ -162,7 +162,7 @@ def main():
     # 6. Format Output
     forecast_array = np.array(forecasts).T
     out_df = pd.DataFrame(forecast_array, columns=[f'F{i}' for i in range(1, 29)])
-    out_df['id'] = day_df['id'].to_list()  # Uses the sorted IDs from day_df
+    out_df['id'] = day_df['id'].to_list()  # Uses the sorted IDs from day_df  # pyright: ignore[reportPossiblyUnboundVariable]
 
     # Save
     out_path = paths.FORECASTS_DIR / 'forecast_lgbm.csv'

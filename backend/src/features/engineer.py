@@ -56,7 +56,7 @@ def create_lag_features(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(lag_cols + rolling_cols)
 
 
-def create_price_features(df: pl.DataFrame, prices_df: pl.DataFrame) -> pl.DataFrame:
+def create_price_features(df: pl.DataFrame, prices_df: pl.DataFrame) -> pl.DataFrame:  # pyright: ignore[reportUnusedParameter]
     """
     Joins price data and calculates price momentum.
     """

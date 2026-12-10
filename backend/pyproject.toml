@@ -39,3 +39,5 @@ reportUntypedBaseClass = false
 reportUnnecessaryTypeIgnoreComment = false
 reportOptionalSubscript = false
 reportMissingSuperCall = false
+reportAny = false
+reportExplicitAny = false

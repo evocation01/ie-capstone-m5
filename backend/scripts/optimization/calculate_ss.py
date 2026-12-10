@@ -83,7 +83,7 @@ def calculate_inventory_policy():
     log_path = os.path.join(LOG_DIR, log_filename)
 
     with open(log_path, 'w') as f:
-        f.write(summary_text)
+        f.write(summary_text)  # pyright: ignore[reportUnusedCallResult]
 
     print(f'Log saved: {log_path}')
 
