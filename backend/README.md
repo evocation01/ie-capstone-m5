@@ -56,8 +56,8 @@ mamba activate capstone
 mamba install pytorch torchvision torchaudio -c pytorch
 mamba install -c conda-forge numpy scikit-learn polars matplotlib seaborn lightgbm fastapi uvicorn statsmodels prophet xgboost
 
-# Install dev tools via uv (ruff, basedpyright, pytest)
-uv sync --dev
+# Install dev tools (ruff, basedpyright, pytest) included in conda env
+# (or install separately: mamba install -c conda-forge ruff basedpyright pytest)
 ```
 
 ### Data Preparation

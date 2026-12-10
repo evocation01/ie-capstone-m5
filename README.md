@@ -92,7 +92,7 @@ ie-capstone-m5/
 ### Prerequisites
 
 - **OS:** macOS, Linux, or Windows
-- **Package Managers:** mamba (or conda) for Python ML runtime, uv for dev tooling (ruff, basedpyright, pytest), pnpm for Node.js
+- **Package Managers:** mamba (or conda) for Python (includes ruff, basedpyright, pytest), pnpm for Node.js
 - **Git:** Version control
 - **Kaggle API key:** For downloading the M5 dataset (optional)
 
