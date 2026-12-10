@@ -37,7 +37,8 @@ backend/
 
 ### Prerequisites
 
-- **mamba** or **conda** for Python environment management
+- **mamba** or **conda** for Python ML runtime environment (PyTorch, LightGBM, etc.)
+- **uv** for development tooling (ruff, basedpyright, pytest)
 - **Python 3.10**
 - **GPU support** (optional, for LSTM/DeepAR; CPU-only is supported)
 
@@ -47,13 +48,16 @@ backend/
 # From the project root
 cd backend
 
-# Create and activate the environment
+# Create and activate the conda environment for ML runtime
 mamba create -n capstone python=3.10
 mamba activate capstone
 
-# Install dependencies
+# Install ML dependencies
 mamba install pytorch torchvision torchaudio -c pytorch
 mamba install -c conda-forge numpy scikit-learn polars matplotlib seaborn lightgbm fastapi uvicorn statsmodels prophet xgboost
+
+# Install dev tools via uv (ruff, basedpyright, pytest)
+uv sync --dev
 ```
 
 ### Data Preparation

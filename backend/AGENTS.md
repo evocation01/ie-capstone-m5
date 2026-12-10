@@ -8,9 +8,9 @@ These rules apply to all backend work in `backend/`. Loaded by the AI workflow a
   ```bash
   /opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/
   ```
-- **Package management:** Use `conda` or `pip` within the conda environment. Do not use `uv` (not installed).
-- **Linting & Formatting:** Currently no `ruff`, `basedpyright`, or `black` installed in the environment. Use `pytest` with `--tb=short` for quick feedback. Add linting tools via `pip` if needed.
-- **Type checking:** `basedpyright`/`pyright` not available. Rely on runtime testing and manual type annotations where critical.
+- **Package management:** Use `conda` or `pip` within the conda environment. `uv` is available (v0.13.x) for installing dev tools like ruff and basedpyright.
+- **Linting & Formatting:** `ruff` v0.17.6 and `basedpyright` v1.40.x are installed via `uv`. Run `uv run ruff check backend/src backend/scripts backend/testing` and `uv run ruff format --check backend/src backend/scripts backend/testing` for lint/format checks.
+- **Type checking:** `basedpyright` v1.40.x is available via `uv run basedpyright src/ scripts/ testing/`. See `backend/pyproject.toml` for configured diagnostics (all `report*` set to `false`, plus `reportAny` and `reportExplicitAny` disabled).
 - **Git commits:** Write detailed, dev-focused commit messages following conventional-commit style (e.g. `fix(scope): summary`). Make theme-focused commits: divide changes so each commit is about one theme. Commit frequently, but do not push, to keep a soft revert option available.
 
 ## 2. PyTorch & ML Best Practices
@@ -33,7 +33,10 @@ These rules apply to all backend work in `backend/`. Loaded by the AI workflow a
 Before finishing any backend task, verify:
 1. `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ -q` — all tests pass
 2. `/opt/homebrew/Caskroom/miniforge/base/envs/capstone/bin/python -m pytest backend/testing/ --cov=backend/src --cov-report=term-missing` — coverage >80%
-3. Git commit with conventional-commit message describing the change.
+3. `uv run basedpyright src/ scripts/ testing/` — 0 errors, 0 warnings
+4. `uv run ruff check backend/src backend/scripts backend/testing` — all checks pass
+5. `uv run ruff format --check backend/src backend/scripts backend/testing` — no formatting issues
+6. Git commit with conventional-commit message describing the change.
 
 ## 5. Testing
 
