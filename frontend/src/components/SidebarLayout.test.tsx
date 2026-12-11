@@ -31,7 +31,7 @@ describe('SidebarLayout', () => {
   it('shows project phase indicator', () => {
     render(<SidebarLayout><div>Content</div></SidebarLayout>)
     expect(screen.getByText('Final Presentation')).toBeInTheDocument()
-    expect(screen.getByText('95% Complete')).toBeInTheDocument()
+    expect(screen.getByText('100% Complete')).toBeInTheDocument()
   })
 
   it('renders logo text', () => {
