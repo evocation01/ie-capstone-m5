@@ -71,7 +71,7 @@ export default function SidebarLayout({ children }: SidebarLayoutProps) {
           <div className="px-2 pb-2">
             <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
               <p className="text-[10px] font-bold text-slate-400 mb-1 tracking-wider uppercase">Project Phase</p>
-              <p className="text-sm font-extrabold text-slate-800 mb-2">Final Presentation</p>
+              <p className="text-sm font-extrabold text-slate-800 mb-2">Completed</p>
               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                 <div className="bg-gradient-to-r from-blue-500 to-emerald-400 h-full w-[100%] animate-pulse" />
               </div>
