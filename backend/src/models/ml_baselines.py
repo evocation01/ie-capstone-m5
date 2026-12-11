@@ -1,19 +1,19 @@
 import logging
-from typing import Final, Any, Protocol
+from typing import Final, Protocol
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from prophet import Prophet  # pyright: ignore[reportMissingTypeStubs]
 from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
-from numpy.typing import NDArray
 
 
 class _SklearnModel(Protocol):
     """Protocol for sklearn-like models with fit/predict."""
 
-    def fit(self, X: pd.DataFrame, y: pd.Series) -> None: ...
-    def predict(self, X: pd.DataFrame) -> NDArray[np.float64]: ...
+    def fit(self, x_df: pd.DataFrame, y_series: pd.Series) -> None: ...
+    def predict(self, x_df: pd.DataFrame) -> NDArray[np.float64]: ...
 
 
 class SimpleMLForecaster:
