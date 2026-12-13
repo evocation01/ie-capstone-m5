@@ -1,12 +1,19 @@
+"""Forecasting methods using untyped statistical libraries.
+
+Type-checking note: statsmodels and pmdarima lack type stubs.
+File-level ignores suppress untyped-library noise.
+"""
+# pyright: ignoreFile[reportUnknownMemberType, reportUnknownVariableType, reportUnknownArgumentType, reportAttributeAccessIssue]
+
 import logging
 from typing import Final
 
 import numpy as np
 import pandas as pd
-import pmdarima as pm  # pyright: ignore[reportMissingTypeStubs]
-from statsmodels.tsa.arima.model import ARIMA  # pyright: ignore[reportMissingTypeStubs]
-from statsmodels.tsa.exponential_smoothing.ets import ETSModel  # pyright: ignore[reportMissingTypeStubs]
-from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing  # pyright: ignore[reportMissingTypeStubs]
+import pmdarima as pm
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.exponential_smoothing.ets import ETSModel
+from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +26,7 @@ class ClassicalForecaster:
     history: Final[pd.Series]
     horizon: Final[int]
 
-    def __init__(self, history: pd.Series, horizon: int = 28):
+    def __init__(self, history: pd.Series, horizon: int = 28) -> None:
         self.history = history
         self.horizon = horizon
 

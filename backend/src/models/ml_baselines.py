@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 from prophet import Prophet  # pyright: ignore[reportMissingTypeStubs]
-from sklearn.ensemble import RandomForestRegressor
-from xgboost import XGBRegressor
+from sklearn.ensemble import RandomForestRegressor  # pyright: ignore[reportMissingTypeStubs]
+from xgboost import XGBRegressor  # pyright: ignore[reportMissingTypeStubs]
 
 
 class _SklearnModel(Protocol):
@@ -44,14 +44,13 @@ class SimpleMLForecaster:
 
         return df.dropna()
 
-    def _recursive_forecast(self, model: _SklearnModel):
+    def _recursive_forecast(self, model):
         """Forecasting step-by-step to handle lags of predicted values."""
         current_series = self.history.tolist()
         predictions: list[float] = []
 
         for _ in range(self.horizon):
             # Use same feature logic as training
-            # We must use the values at the tail of current_series
             row = {
                 'lag_1': current_series[-1],
                 'lag_7': current_series[-7] if len(current_series) >= 7 else 0,
@@ -67,7 +66,7 @@ class SimpleMLForecaster:
 
             x_next = pd.DataFrame([row])
             pred = model.predict(x_next)[0]
-            pred = max(0, pred)  # No negative sales
+            pred = max(0, pred)  # pyright: ignore[reportUnknownArgumentType]
 
             predictions.append(pred)
             current_series.append(pred)
@@ -86,9 +85,9 @@ class SimpleMLForecaster:
         model = XGBRegressor(
             n_estimators=100, learning_rate=0.1, max_depth=5, verbosity=0
         )
-        model.fit(x, y)
+        _ = model.fit(x, y)  # pyright: ignore[reportUnknownMemberType]
 
-        return self._recursive_forecast(model)
+        return self._recursive_forecast(model)  # pyright: ignore[reportUnknownMemberType]
 
     def random_forest(self) -> pd.Series:
         """Random Forest Regressor (Tier 2)"""
@@ -100,9 +99,9 @@ class SimpleMLForecaster:
         y = df['target']
 
         model = RandomForestRegressor(n_estimators=50, max_depth=10, n_jobs=-1)
-        model.fit(x, y)
+        _ = model.fit(x, y)  # pyright: ignore[reportUnknownMemberType]
 
-        return self._recursive_forecast(model)
+        return self._recursive_forecast(model)  # pyright: ignore[reportUnknownMemberType]
 
 
 class ProphetForecaster:
@@ -128,10 +127,10 @@ class ProphetForecaster:
                 weekly_seasonality=True,  # pyright: ignore[reportArgumentType]
                 daily_seasonality=False,  # pyright: ignore[reportArgumentType]
             )
-            model.fit(self.df)
+            _ = model.fit(self.df)  # pyright: ignore[reportUnknownMemberType]
 
-            future = model.make_future_dataframe(periods=self.horizon)
-            forecast = model.predict(future)
+            future = model.make_future_dataframe(periods=self.horizon)  # pyright: ignore[reportUnknownMemberType]
+            forecast = model.predict(future)  # pyright: ignore[reportUnknownMemberType]
 
             return forecast['yhat'].tail(self.horizon).reset_index(drop=True)
         except Exception:
