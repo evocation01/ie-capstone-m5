@@ -42,8 +42,12 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         # Convert to numpy for speed
         # Note: This puts the WHOLE dataset in RAM as numpy arrays.
         # If 30GB is tight, we might need a more complex memory-mapped approach later.
-        self.X: Final[NDArray[np.float32]] = data.select(self.feature_cols).to_numpy().astype(np.float32)
-        self.y: Final[NDArray[np.float32]] = data.select(self.target_col).to_numpy().astype(np.float32)
+        self.X: Final[NDArray[np.float32]] = (
+            data.select(self.feature_cols).to_numpy().astype(np.float32)
+        )
+        self.y: Final[NDArray[np.float32]] = (
+            data.select(self.target_col).to_numpy().astype(np.float32)
+        )
 
         # We need to know where each time series starts and ends
         # Since we sorted by ID + Date in make_features.py, we can find indices easily
@@ -83,7 +87,9 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         end_row = start_row + self.seq_len
 
         # Get the sequence
-        x_seq: NDArray[np.float32] = self.X[start_row:end_row]  # Shape: (seq_len, num_features)
+        x_seq: NDArray[np.float32] = self.X[
+            start_row:end_row
+        ]  # Shape: (seq_len, num_features)
 
         # Target is the value at the END of the sequence (predicting t using t-seq_len ... t-1)
         # Or predicting t+1? Let's predict the NEXT value after the sequence.
