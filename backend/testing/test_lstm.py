@@ -30,14 +30,15 @@ class TestM5LSTM:
         seq_len = 28
         x = torch.randn(batch_size, seq_len, 8)
         out = model(x)
-        assert out.shape == (batch_size,)
+        # Output shape: (batch_size, horizon) = (4, 28)
+        assert out.shape == (batch_size, 28)
 
     def test_forward_single_sample(self):
         model = M5LSTM(num_features=3)
         x = torch.randn(1, 10, 3)
         out = model(x)
-        # squeeze() on batch=1 returns scalar 0-dim tensor
-        assert out.numel() == 1
+        # Output shape: (1, 28), numel = 28
+        assert out.numel() == 28
 
     def test_parameters_exist(self):
         model = M5LSTM(num_features=10)
@@ -51,11 +52,13 @@ class TestM5LSTM:
         model.eval()
         x = torch.randn(2, 5, 5)
         out = model(x)
-        assert out.numel() == 2
+        # Output shape: (2, 28), numel = 56
+        assert out.numel() == 56
 
     def test_train_mode(self):
         model = M5LSTM(num_features=5)
         model.train()
         x = torch.randn(2, 5, 5)
         out = model(x)
-        assert out.numel() == 2
+        # Output shape: (2, 28), numel = 56
+        assert out.numel() == 56

@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -18,7 +19,7 @@ def test_rmse_known_value():
 
     forecast = np.array([[15, 25, 35]])
     actual = np.array([[10, 20, 30]])
-    assert rmse(forecast, actual) == pytest.approx(5.0)
+    assert rmse(forecast, actual) == pytest.approx(5.0)  # pyright: ignore[reportUnknownMemberType]
 
 
 def test_wrmsse_perfect_model_beats_naive():
@@ -32,7 +33,7 @@ def test_wrmsse_equal_to_naive_is_one():
     actual = np.array([[10, 20, 30] * 4])
     naive = np.array([[12, 22, 32] * 4])
     forecast = naive.copy()
-    assert wrmsse(forecast, actual, naive_forecast=naive) == pytest.approx(1.0)
+    assert wrmsse(forecast, actual, naive_forecast=naive) == pytest.approx(1.0)  # pyright: ignore[reportUnknownMemberType]
 
 
 def test_wrmsse_2d_two_items():
@@ -47,11 +48,11 @@ def test_wrmsse_2d_two_items():
 
 def test_safety_stock_formula():
     # SS = z * rmse * sqrt(L) = 1.645 * 2.0 * 1.0
-    assert safety_stock(2.0, z_score=1.645, lead_time=1.0) == pytest.approx(3.29)
+    assert safety_stock(2.0, z_score=1.645, lead_time=1.0) == pytest.approx(3.29)  # pyright: ignore[reportUnknownMemberType]
 
 
 def test_pinball_loss_median():
     forecast = np.array([1.0, 2.0, 3.0])
     actual = np.array([1.0, 4.0, 3.0])
     # Errors: 0, -2, 0 -> loss at q=0.5: 0, 1, 0 -> mean = 1/3
-    assert pinball_loss(forecast, actual, quantile=0.5) == pytest.approx(1.0 / 3.0)
+    assert pinball_loss(forecast, actual, quantile=0.5) == pytest.approx(1.0 / 3.0)  # pyright: ignore[reportUnknownMemberType]

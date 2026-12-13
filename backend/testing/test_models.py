@@ -1,5 +1,3 @@
-from typing import Any
-
 import numpy as np
 import pandas as pd
 
@@ -102,7 +100,7 @@ def test_classical_ets():
     assert len(forecast) == 2
 
 
-def test_baseline_train_predict_save_load(tmp_path: Any):
+def test_baseline_train_predict_save_load(tmp_path):
     """Test full pipeline of BaselineModel (LightGBM)."""
     X_train = np.random.rand(100, 5)
     y_train = np.random.rand(100)

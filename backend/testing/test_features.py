@@ -82,7 +82,7 @@ class TestCreateDateFeatures:
         # Polars weekday: ISO convention Monday=1..Sunday=7.
         # 2024-01-01 is Monday -> wday == 1
         df = create_date_features(make_test_df())
-        wday = df['wday'][0]
+        wday = df['wday'][0]  # pyright: ignore[reportAny]
         assert isinstance(wday, int)
         assert 1 <= wday <= 7
         assert wday == 1

@@ -1,6 +1,7 @@
 from pathlib import Path
+from typing import Any
 
-import joblib
+import joblib  # pyright: ignore[reportMissingTypeStubs]
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
@@ -12,8 +13,8 @@ logger = get_logger(__name__)
 
 
 class BaselineModel:
-    def __init__(self, params: dict | None = None):
-        self.params = params or {
+    def __init__(self, params: dict[str, Any] | None = None) -> None:  # pyright: ignore[reportExplicitAny]
+        self.params: dict[str, Any] = params or {  # pyright: ignore[reportExplicitAny]
             'objective': 'regression',
             'metric': 'rmse',
             'boosting_type': 'gbdt',
@@ -26,7 +27,7 @@ class BaselineModel:
             'n_jobs': -1,
             'seed': 42,
         }
-        self.model = None
+        self.model: lgb.Booster | None = None
 
     def train(
         self,
@@ -34,7 +35,7 @@ class BaselineModel:
         y_train: NDArray[np.floating] | pd.Series,
         X_val: NDArray[np.floating] | pd.DataFrame,  # noqa: N803
         y_val: NDArray[np.floating] | pd.Series,
-    ):
+    ) -> None:
         """
         Trains the LightGBM model with early stopping.
         """
@@ -43,7 +44,7 @@ class BaselineModel:
         val_set = lgb.Dataset(X_val, label=y_val, reference=train_set)
 
         logger.info('Starting training...')
-        self.model = lgb.train(
+        booster: lgb.Booster = lgb.train(  # pyright: ignore[reportUnknownMemberType]
             self.params,
             train_set,
             num_boost_round=1000,
@@ -53,17 +54,22 @@ class BaselineModel:
                 lgb.log_evaluation(period=50),
             ],
         )
+        self.model = booster
         logger.info('Training complete.')
 
-    def predict(self, X: NDArray[np.floating] | pd.DataFrame) -> NDArray[np.floating]:  # noqa: N803
+    def predict(
+        self, X: NDArray[np.floating] | pd.DataFrame  # noqa: N803
+    ) -> NDArray[np.floating]:
         if self.model is None:
             raise RuntimeError('Model not trained yet. Call train() first.')
-        return self.model.predict(X)
+        result = self.model.predict(X)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
 
-    def save(self, path: Path):
+        return result  # pyright: ignore[reportUnknownVariableType, reportReturnType]
+
+    def save(self, path: Path) -> None:
         logger.info(f'Saving model to {path}')
-        joblib.dump(self.model, path)
+        _ = joblib.dump(self.model, path)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
 
-    def load(self, path: Path):
+    def load(self, path: Path) -> None:
         logger.info(f'Loading model from {path}')
-        self.model = joblib.load(path)
+        self.model = joblib.load(path)  # pyright: ignore[reportUnknownMemberType]
