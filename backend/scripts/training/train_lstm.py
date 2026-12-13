@@ -109,7 +109,7 @@ def main():
 
     # 3. Create Dataset
     logger.info('Creating Dataset...')
-    dataset = M5Dataset(df, seq_len=28)
+    dataset = M5Dataset(df, seq_len=28, horizon=28)
 
     train_size = int(0.8 * len(dataset))
     val_size = len(dataset) - train_size
@@ -120,7 +120,7 @@ def main():
 
     # 4. Initialize Model
     num_features = dataset.X.shape[1]
-    model = M5LSTM(num_features=num_features).to(device)
+    model = M5LSTM(num_features=num_features, horizon=28).to(device)
 
     criterion = nn.MSELoss()
     optimizer = optim.Adam(model.parameters(), lr=0.0001)
@@ -163,7 +163,7 @@ def main():
             optimizer.zero_grad()
             outputs = model(inputs)
 
-            loss = criterion(outputs, targets.squeeze())
+            loss = criterion(outputs, targets)
 
             if torch.isnan(loss):
                 logger.error(f'❌ Loss is NaN at Epoch {epoch}, Batch {i}!')
@@ -187,7 +187,7 @@ def main():
             for inputs, targets in val_loader:
                 inputs, targets = inputs.to(device), targets.to(device)
                 outputs = model(inputs)
-                loss = criterion(outputs, targets.squeeze())
+                loss = criterion(outputs, targets)
                 val_loss += loss.item()
 
         avg_train_loss = running_loss / len(train_loader)

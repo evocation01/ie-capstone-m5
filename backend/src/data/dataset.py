@@ -14,15 +14,17 @@ logger = get_logger(__name__)
 class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
     """Custom PyTorch Dataset for M5 Forecasting."""
 
-    def __init__(self, data: pl.DataFrame, seq_len: int = 90) -> None:
+    def __init__(self, data: pl.DataFrame, seq_len: int = 90, horizon: int = 28) -> None:
         """
         Custom PyTorch Dataset for M5 Forecasting.
 
         Args:
             data (pl.DataFrame): The feature-rich dataframe.
             seq_len (int): Lookback window size (how many past days to feed the LSTM).
+            horizon (int): Forecast horizon (how many future days to predict).
         """
         self.seq_len: Final[int] = seq_len
+        self.horizon: Final[int] = horizon
 
         # 1. Pre-process Data for fast indexing
         # We need to group data by time series ID (item_id + store_id)
@@ -64,11 +66,11 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
 
     def __len__(self):
         # How many valid sequences can we create?
-        # For each series, we can start a sequence from index 'seq_len' up to the end
-        valid_starts_per_series = self.series_len - self.seq_len
+        # For each series, we can start a sequence from index 'seq_len' up to the end - horizon
+        valid_starts_per_series = self.series_len - self.seq_len - self.horizon + 1
         return valid_starts_per_series * self.num_series
 
-    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:  # pyright: ignore[reportImplicitOverride, reportUntypedFunctionDecorator]
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:  # pyright: ignore[reportImplicitOverride]
         """
         Returns a tuple (x_seq, y_target)
         idx is a flat index from 0 to len(dataset).
@@ -76,7 +78,7 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         """
         # Map flat index to series_idx and time_idx
         # How many valid sequences are in one series?
-        valid_len = self.series_len - self.seq_len
+        valid_len = self.series_len - self.seq_len - self.horizon + 1
 
         series_idx = idx // valid_len
         time_offset = idx % valid_len
@@ -91,14 +93,15 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
             start_row:end_row
         ]  # Shape: (seq_len, num_features)
 
-        # Target is the value at the END of the sequence (predicting t using t-seq_len ... t-1)
-        # Or predicting t+1? Let's predict the NEXT value after the sequence.
-        target_row = end_row
+        # Target is the next 'horizon' values after the sequence
+        target_start = end_row
+        target_end = target_start + self.horizon
 
-        # Safety check (should be covered by __len__ but good for debugging)
-        if target_row >= len(self.y):
-            target_row = len(self.y) - 1
+        # Safety check
+        if target_end > len(self.y):
+            target_end = len(self.y)
+            target_start = target_end - self.horizon
 
-        y_target: np.float32 = self.y[target_row]  # Shape: (1,)
+        y_target: NDArray[np.float32] = self.y[target_start:target_end]  # Shape: (horizon,)
 
         return torch.tensor(x_seq), torch.tensor(y_target)

@@ -5,6 +5,7 @@ from torch import Tensor
 class M5LSTM(nn.Module):
     hidden_dim: int
     num_layers: int
+    horizon: int
     lstm: nn.LSTM
     fc: nn.Linear
 
@@ -14,14 +15,23 @@ class M5LSTM(nn.Module):
         hidden_dim: int = 64,
         num_layers: int = 2,
         dropout: float = 0.2,
+        horizon: int = 28,
     ) -> None:
         """
-        Standard LSTM for Time Series Forecasting.
+        Standard LSTM for Time Series Forecasting with multi-step output.
+
+        Args:
+            num_features: Number of input features per time step
+            hidden_dim: LSTM hidden dimension
+            num_layers: Number of LSTM layers
+            dropout: Dropout between LSTM layers
+            horizon: Forecast horizon (number of future steps to predict)
         """
-        super().__init__()  # pyright: ignore[reportUnknownVariableType]
+        super().__init__()  # pyright: ignore[reportUnknownMemberType]
 
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
+        self.horizon = horizon
 
         # LSTM Layer
         # input_size = number of features per time step
@@ -34,8 +44,8 @@ class M5LSTM(nn.Module):
         )
 
         # Fully Connected Output Layer
-        # Maps the final hidden state to a single sales prediction
-        self.fc = nn.Linear(hidden_dim, 1)
+        # Maps the final hidden state to 'horizon' sales predictions
+        self.fc = nn.Linear(hidden_dim, horizon)
 
     def forward(self, x: Tensor) -> Tensor:  # pyright: ignore[reportImplicitOverride]
         # x shape: (batch_size, seq_len, num_features)
@@ -51,7 +61,6 @@ class M5LSTM(nn.Module):
         # We only care about the output of the LAST time step
         last_time_step = out[:, -1, :]  # Shape: (batch_size, hidden_dim)  # pyright: ignore[reportAny]
 
-        # Decode the hidden state of the last time step
-        prediction = self.fc(last_time_step)  # Shape: (batch_size, 1)  # pyright: ignore[reportAny]
+        prediction: Tensor = self.fc(last_time_step)  # Shape: (batch_size, horizon)  # pyright: ignore[reportAny]
 
-        return prediction.squeeze()  # Return flat vector  # pyright: ignore[reportAny]
+        return prediction  # Return vector of shape (batch_size, horizon)
