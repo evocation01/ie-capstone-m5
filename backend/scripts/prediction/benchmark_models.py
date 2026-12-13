@@ -30,7 +30,7 @@ def main():
         logger.error(f'LSTM forecast not found at {lstm_path}')
         return
 
-    target_ids = pd.read_csv(lstm_path)['id'].tolist()
+    target_ids: list[str] = pd.read_csv(lstm_path)['id'].tolist()  # pyright: ignore[reportAny]
     logger.info(f'Loaded {len(target_ids)} Target IDs for the race.')
 
     # 2. Load Tier 3 Forecasts (Pre-calculated)

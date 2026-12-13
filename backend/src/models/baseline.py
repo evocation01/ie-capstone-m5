@@ -58,7 +58,8 @@ class BaselineModel:
         logger.info('Training complete.')
 
     def predict(
-        self, X: NDArray[np.floating] | pd.DataFrame  # noqa: N803
+        self,
+        X: NDArray[np.floating] | pd.DataFrame,  # noqa: N803
     ) -> NDArray[np.floating]:
         if self.model is None:
             raise RuntimeError('Model not trained yet. Call train() first.')

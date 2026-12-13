@@ -56,27 +56,33 @@ def create_lag_features(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(lag_cols + rolling_cols)
 
 
-def create_price_features(df: pl.DataFrame, prices_df: pl.DataFrame | None = None) -> pl.DataFrame:  # pyright: ignore[reportUnusedParameter]
+def create_price_features(
+    df: pl.DataFrame, prices_df: pl.DataFrame | None = None
+) -> pl.DataFrame:  # pyright: ignore[reportUnusedParameter]
     """
     Joins price data and calculates price momentum.
+    Uses expanding mean per item to avoid look-ahead bias (future prices).
     """
     logger.info('Joining Prices and creating Price Momentum...')
-
-    # Join prices on item_id, store_id, and wm_yr_wk (which comes from calendar)
-    # First we need to ensure df has wm_yr_wk.
-    # Ideally, this merge happened in the melt step or we do it here via calendar.
-    # For simplicity, we assume the 'melted_df' already has 'item_id', 'store_id', 'date'.
-    # We need to join 'calendar' first to get 'wm_yr_wk' if it's not there.
 
     # NOTE: In our preprocess.py, we only melted. We didn't join calendar yet.
     # So we will do a robust join in the main script.
     # Here we assume df ALREADY has 'sell_price' from that join.
 
+    # Ensure chronological order within each item_id for expanding mean
+    df = df.sort(['item_id', 'date'])
+
+    # Price Momentum: Current Price / Expanding Average Price of that item globally.
+    # cum_sum / cum_count gives an expanding mean that only includes past prices,
+    # preventing future leakage (unlike global mean().over()).
+    avg_price_so_far = pl.col('sell_price').cum_sum().over('item_id') / pl.col(
+        'sell_price'
+    ).cum_count().over('item_id')
+
     return df.with_columns(
         [
-            # Price Momentum: Current Price / Average Price of that item globally
-            (pl.col('sell_price') / pl.col('sell_price').mean().over('item_id'))
-            .alias('price_momentum')
+            (pl.col('sell_price') / avg_price_so_far)
             .cast(pl.Float32)
+            .alias('price_momentum')
         ]
     )

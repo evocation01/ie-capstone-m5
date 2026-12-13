@@ -29,14 +29,14 @@ class TestM5LSTM:
         batch_size = 4
         seq_len = 28
         x = torch.randn(batch_size, seq_len, 8)
-        out = model(x)
+        out = model(x)  # pyright: ignore[reportAny]
         # Output shape: (batch_size, horizon) = (4, 28)
         assert out.shape == (batch_size, 28)
 
     def test_forward_single_sample(self):
         model = M5LSTM(num_features=3)
         x = torch.randn(1, 10, 3)
-        out = model(x)
+        out = model(x)  # pyright: ignore[reportAny]
         # Output shape: (1, 28), numel = 28
         assert out.numel() == 28
 
@@ -51,7 +51,7 @@ class TestM5LSTM:
         model = M5LSTM(num_features=5)
         model.eval()
         x = torch.randn(2, 5, 5)
-        out = model(x)
+        out = model(x)  # pyright: ignore[reportAny]
         # Output shape: (2, 28), numel = 56
         assert out.numel() == 56
 
@@ -59,6 +59,6 @@ class TestM5LSTM:
         model = M5LSTM(num_features=5)
         model.train()
         x = torch.randn(2, 5, 5)
-        out = model(x)
+        out = model(x)  # pyright: ignore[reportAny]
         # Output shape: (2, 28), numel = 56
         assert out.numel() == 56

@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -202,9 +203,13 @@ def main():
     sma_matrix_np: NDArray[np.float64] = np.array(sma_matrix)
     wma_matrix_np: NDArray[np.float64] = np.array(wma_matrix)
 
-    # Cost Parameters
-    HOLDING_COST = 1.0  # Simplified cost per unit of excess inventory
-    STOCKOUT_COST = 10.0  # Simplified cost per unit of missed sales
+    # Cost Parameters (configurable via environment)
+    HOLDING_COST = float(
+        os.getenv('HOLDING_COST', '1.0')
+    )  # Simplified cost per unit of excess inventory
+    STOCKOUT_COST = float(
+        os.getenv('STOCKOUT_COST', '10.0')
+    )  # Simplified cost per unit of missed sales
 
     results: list[dict[str, Any]] = []  # pyright: ignore[reportExplicitAny]
 

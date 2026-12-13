@@ -172,7 +172,9 @@ def rolling_origin_cv(
         if nf is not None:
             nf_split = nf[:, start_idx:end_idx]
 
-        score: float = wrmsse(f_split, a_split, naive_forecast=nf_split, weights=weights)
+        score: float = wrmsse(
+            f_split, a_split, naive_forecast=nf_split, weights=weights
+        )
         if np.isfinite(score):
             wrmsse_splits.append(score)
 

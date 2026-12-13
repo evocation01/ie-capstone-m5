@@ -14,7 +14,9 @@ logger = get_logger(__name__)
 class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
     """Custom PyTorch Dataset for M5 Forecasting."""
 
-    def __init__(self, data: pl.DataFrame, seq_len: int = 90, horizon: int = 28) -> None:
+    def __init__(
+        self, data: pl.DataFrame, seq_len: int = 90, horizon: int = 28
+    ) -> None:
         """
         Custom PyTorch Dataset for M5 Forecasting.
 
@@ -102,6 +104,8 @@ class M5Dataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
             target_end = len(self.y)
             target_start = target_end - self.horizon
 
-        y_target: NDArray[np.float32] = self.y[target_start:target_end]  # Shape: (horizon,)
+        y_target: NDArray[np.float32] = self.y[
+            target_start:target_end
+        ]  # Shape: (horizon,)
 
         return torch.tensor(x_seq), torch.tensor(y_target)
