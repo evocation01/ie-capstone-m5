@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -20,18 +21,18 @@ logger = get_logger('optimize')
 
 def calculate_metrics(
     forecast: ArrayLike, actual: ArrayLike
-) -> tuple[NDArray[np.float64], list[NDArray[np.float64]]]:
+) -> tuple[float, list[float]]:
     """Calculates RMSE and Weekly RMSEs."""
     # Ensure inputs are numpy arrays of floats
     forecast_arr: NDArray[np.float64] = np.array(forecast, dtype=np.float64)
     actual_arr: NDArray[np.float64] = np.array(actual, dtype=np.float64)
 
-    mse: float = np.mean((forecast_arr - actual_arr) ** 2)  # pyright: ignore[reportAny]
-    overall_rmse: NDArray[np.float64] = np.sqrt(mse)  # pyright: ignore[reportAny]
+    mse: float = float(np.mean((forecast_arr - actual_arr) ** 2))
+    overall_rmse: float = float(np.sqrt(mse))  # pyright: ignore[reportAny]
 
     # Weekly RMSE
     weeks: int = 4
-    weekly_rmse: list[NDArray[np.float64]] = []
+    weekly_rmse: list[float] = []
     days_per_week: int = 7
 
     for w in range(weeks):
@@ -44,7 +45,7 @@ def calculate_metrics(
 
         w_pred = forecast_arr[:, start:end]
         w_act = actual_arr[:, start:end]
-        w_rmse: NDArray[np.float64] = np.sqrt(np.mean((w_pred - w_act) ** 2))  # pyright: ignore[reportAny]
+        w_rmse: float = float(np.sqrt(np.mean((w_pred - w_act) ** 2)))  # pyright: ignore[reportAny]
         weekly_rmse.append(w_rmse)
 
     return overall_rmse, weekly_rmse
@@ -73,10 +74,10 @@ def calculate_costs(
     stockout_matrix: NDArray[np.float64] = understock_matrix * stockout_cost
 
     return (
-        float(np.sum(holding_matrix)),  # pyright: ignore[reportAny]
-        float(np.sum(stockout_matrix)),  # pyright: ignore[reportAny]
-        float(np.sum(overstock_matrix)),  # pyright: ignore[reportAny]
-        float(np.sum(understock_matrix)),  # pyright: ignore[reportAny]
+        float(np.sum(holding_matrix)),
+        float(np.sum(stockout_matrix)),
+        float(np.sum(overstock_matrix)),
+        float(np.sum(understock_matrix)),
     )
 
 
@@ -101,28 +102,30 @@ def main():
 
     # Extract matrix
     f_cols = [c for c in df_lstm.columns if c.startswith('F')]
-    lstm_matrix = df_lstm[f_cols].values
+    lstm_matrix: NDArray[np.float64] = np.asarray(
+        df_lstm[f_cols].values, dtype=np.float64
+    )
 
     # Load LGBM (Optional check)
     has_lgbm = lgbm_path.exists()
-    lgbm_matrix: np.ndarray | None = None
+    lgbm_matrix: NDArray[np.float64] | None = None
     if has_lgbm:
         logger.info('Loading LightGBM Forecast...')
         df_lgbm = pd.read_csv(lgbm_path)
         # Align with LSTM IDs
         df_lgbm = df_lgbm.set_index('id').reindex(unique_ids).reset_index()
-        lgbm_matrix = df_lgbm[f_cols].values
+        lgbm_matrix = np.asarray(df_lgbm[f_cols].values, dtype=np.float64)
     else:
         logger.warning('LightGBM forecast not found. Skipping LGBM comparison.')
 
     # Load DeepAR (Optional check)
     has_deepar = deepar_path.exists()
-    deepar_matrix: np.ndarray | None = None
+    deepar_matrix: NDArray[np.float64] | None = None
     if has_deepar:
         logger.info('Loading DeepAR Forecast...')
         df_deepar = pd.read_csv(deepar_path)
         df_deepar = df_deepar.set_index('id').reindex(unique_ids).reset_index()
-        deepar_matrix = df_deepar[f_cols].values
+        deepar_matrix = np.asarray(df_deepar[f_cols].values, dtype=np.float64)
     else:
         logger.warning(
             'DeepAR forecast not found. Will use mock data for presentation.'
@@ -148,9 +151,9 @@ def main():
     # Filter for the same unique_ids
     subset_df = df_actual.set_index('id').loc[unique_ids, train_cols]
 
-    hw_matrix = []
-    sma_matrix = []
-    wma_matrix = []
+    hw_matrix: list[NDArray[np.float64]] = []
+    sma_matrix: list[NDArray[np.float64]] = []
+    wma_matrix: list[NDArray[np.float64]] = []
     total_items = len(subset_df)
 
     # Use tqdm if available, else simple print
@@ -177,30 +180,33 @@ def main():
         fc = ClassicalForecaster(y_train_clean, horizon=28)
 
         # 1. Holt-Winters
-        pred_hw = fc.holt_winters().fillna(0).values
+        pred_hw = np.asarray(fc.holt_winters().fillna(0).values, dtype=np.float64)
         hw_matrix.append(pred_hw)
 
         # 2. Moving Average
-        pred_sma = fc.moving_average(window=28).fillna(0).values
+        pred_sma = np.asarray(
+            fc.moving_average(window=28).fillna(0).values, dtype=np.float64
+        )
         sma_matrix.append(pred_sma)
 
         # 3. Weighted Moving Average (7-day weights prioritizing recent days)
-        pred_wma = (
+        pred_wma = np.asarray(
             fc.weighted_moving_average(weights=[0.3, 0.2, 0.2, 0.1, 0.1, 0.05, 0.05])
             .fillna(0)
-            .values
+            .values,
+            dtype=np.float64,
         )
         wma_matrix.append(pred_wma)
 
-    hw_matrix = np.array(hw_matrix)
-    sma_matrix = np.array(sma_matrix)
-    wma_matrix = np.array(wma_matrix)
+    hw_matrix_np: NDArray[np.float64] = np.array(hw_matrix)
+    sma_matrix_np: NDArray[np.float64] = np.array(sma_matrix)
+    wma_matrix_np: NDArray[np.float64] = np.array(wma_matrix)
 
     # Cost Parameters
     HOLDING_COST = 1.0  # Simplified cost per unit of excess inventory
     STOCKOUT_COST = 10.0  # Simplified cost per unit of missed sales
 
-    results = []
+    results: list[dict[str, Any]] = []  # pyright: ignore[reportExplicitAny]
 
     # --- ANALYSIS 1: NAIVE BASELINE ---
     logger.info('Analyzing Naive (Last-Period) Baseline...')
@@ -228,11 +234,11 @@ def main():
 
     # --- ANALYSIS 2: HOLT-WINTERS (CLASSICAL) ---
     logger.info('Analyzing Holt-Winters Model...')
-    rmse_hw, weekly_hw = calculate_metrics(hw_matrix, ground_truth)
-    wrmsse_hw = item_wrmsse(hw_matrix, ground_truth, naive_forecast=naive_forecast)
+    rmse_hw, weekly_hw = calculate_metrics(hw_matrix_np, ground_truth)
+    wrmsse_hw = item_wrmsse(hw_matrix_np, ground_truth, naive_forecast=naive_forecast)
     ss_hw = item_safety_stock(rmse_hw, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
-        hw_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
+        hw_matrix_np, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
     results.append(
         {
@@ -252,11 +258,11 @@ def main():
 
     # --- ANALYSIS 2.1: MOVING AVERAGE ---
     logger.info('Analyzing Moving Average (28-day)...')
-    rmse_sma, weekly_sma = calculate_metrics(sma_matrix, ground_truth)
-    wrmsse_sma = item_wrmsse(sma_matrix, ground_truth, naive_forecast=naive_forecast)
+    rmse_sma, weekly_sma = calculate_metrics(sma_matrix_np, ground_truth)
+    wrmsse_sma = item_wrmsse(sma_matrix_np, ground_truth, naive_forecast=naive_forecast)
     ss_sma = item_safety_stock(rmse_sma, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
-        sma_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
+        sma_matrix_np, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
     results.append(
         {
@@ -276,11 +282,11 @@ def main():
 
     # --- ANALYSIS 2.2: WEIGHTED MOVING AVERAGE ---
     logger.info('Analyzing Weighted Moving Average (7-day)...')
-    rmse_wma, weekly_wma = calculate_metrics(wma_matrix, ground_truth)
-    wrmsse_wma = item_wrmsse(wma_matrix, ground_truth, naive_forecast=naive_forecast)
+    rmse_wma, weekly_wma = calculate_metrics(wma_matrix_np, ground_truth)
+    wrmsse_wma = item_wrmsse(wma_matrix_np, ground_truth, naive_forecast=naive_forecast)
     ss_wma = item_safety_stock(rmse_wma, z_score=1.645, lead_time=1.0)
     h_cost, s_cost, o_units, u_units = calculate_costs(
-        wma_matrix, ground_truth, HOLDING_COST, STOCKOUT_COST
+        wma_matrix_np, ground_truth, HOLDING_COST, STOCKOUT_COST
     )
     results.append(
         {
@@ -300,6 +306,7 @@ def main():
 
     # --- ANALYSIS 3: LIGHTGBM ---
     if has_lgbm:
+        assert lgbm_matrix is not None
         logger.info('Analyzing LightGBM Model...')
         rmse_lgbm, weekly_lgbm = calculate_metrics(lgbm_matrix, ground_truth)
         wrmsse_lgbm = item_wrmsse(
@@ -332,6 +339,7 @@ def main():
 
     # --- ANALYSIS 3.5: DEEPAR ---
     if has_deepar:
+        assert deepar_matrix is not None
         logger.info('Analyzing DeepAR Model...')
         rmse_deepar, weekly_deepar = calculate_metrics(deepar_matrix, ground_truth)
         wrmsse_deepar = item_wrmsse(
@@ -445,9 +453,9 @@ def main():
 
     # Calculate Savings vs Naive
     try:
-        naive_cost = next(r['Total_Cost'] for r in results if r['Model'] == 'Naive')
+        naive_cost = next(r['Total_Cost'] for r in results if r['Model'] == 'Naive')  # pyright: ignore[reportUnknownVariableType]
         best_model = min(results, key=lambda x: x['Total_Cost'])  # pyright: ignore[reportUnknownLambdaType]
-        savings = naive_cost - best_model['Total_Cost']
+        savings = naive_cost - best_model['Total_Cost']  # pyright: ignore[reportUnknownVariableType]
         percentage_savings = (savings / naive_cost) * 100 if naive_cost > 0 else 0
 
         logger.info(

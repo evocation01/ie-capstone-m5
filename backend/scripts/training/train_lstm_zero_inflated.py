@@ -1,7 +1,7 @@
 import sys
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import cast
 
 import polars as pl
 import pytorch_lightning as pl_lightning
@@ -21,21 +21,28 @@ logger = get_logger('train_lstm_zero_inflated')
 warnings.filterwarnings('ignore')
 
 
-class TimeSeriesDataset(Dataset):
+class TimeSeriesDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
+    data: pl.DataFrame
+    seq_length: int
+    pred_length: int
+    groups: object  # polars.core.groupby.GroupBy - no public type
+    item_ids: list[str]
+    sequences: list[tuple[torch.Tensor, torch.Tensor]]
+
     def __init__(self, data: pl.DataFrame, seq_length: int = 90, pred_length: int = 28):
         self.data = data
         self.seq_length = seq_length
         self.pred_length = pred_length
 
         # Group by item_id
-        self.groups = data.groupby('id')
-        self.item_ids = list(self.groups.groups.keys())
+        self.groups = data.groupby('id')  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
+        self.item_ids = list(self.groups.groups.keys())  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
         # Pre-compute sequences for each item
         self.sequences = []
         for item_id in self.item_ids:
-            item_data = self.groups.get_group(item_id)['sales'].values
-            if len(item_data) >= seq_length + pred_length:
+            item_data = self.groups.get_group(item_id)['sales'].values  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]
+            if len(item_data) >= seq_length + pred_length:  # pyright: ignore[reportArgumentType, reportUnknownArgumentType]
                 # Use log transform to handle zeros: log(x + 1) maps 0 -> 0, positive -> positive
                 item_data_transformed = torch.log(
                     torch.tensor(item_data, dtype=torch.float32) + 1
@@ -48,10 +55,10 @@ class TimeSeriesDataset(Dataset):
                     ]
                     self.sequences.append((seq, target))
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.sequences)
 
-    def __getitem__(self, idx: int):
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         seq, target = self.sequences[idx]
         return seq, target
 
@@ -60,6 +67,9 @@ print('Dataset class defined')
 
 
 class LSTMForecaster(pl_lightning.LightningModule):
+    lstm: nn.LSTM
+    fc: nn.Linear
+
     def __init__(
         self,
         input_size: int = 1,
@@ -81,7 +91,7 @@ class LSTMForecaster(pl_lightning.LightningModule):
         )
         self.fc = nn.Linear(hidden_size, output_size)
 
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x shape: (batch, seq_len)
         lstm_out, _ = self.lstm(
             x.unsqueeze(-1)
@@ -90,22 +100,27 @@ class LSTMForecaster(pl_lightning.LightningModule):
         output = self.fc(last_hidden)  # (batch, output_size)
         return output  # Return log-transformed predictions
 
-    def training_step(self, batch: Any, _batch_idx: int):
+    def training_step(
+        self, batch: tuple[torch.Tensor, torch.Tensor], _batch_idx: int
+    ) -> torch.Tensor:
         x, y = batch  # x: (batch, seq_len), y: (batch, pred_len)
         y_hat = self(x)  # (batch, pred_len)
         loss = nn.MSELoss()(y_hat, y)
         self.log('train_loss', loss)
         return loss
 
-    def validation_step(self, batch: Any, _batch_idx: int):
+    def validation_step(
+        self, batch: tuple[torch.Tensor, torch.Tensor], _batch_idx: int
+    ) -> torch.Tensor:
         x, y = batch
         y_hat = self(x)
         loss = nn.MSELoss()(y_hat, y)
         self.log('val_loss', loss)
         return loss
 
-    def configure_optimizers(self):
-        return torch.optim.Adam(self.parameters(), lr=self.hparams.learning_rate)
+    def configure_optimizers(self) -> torch.optim.Optimizer:
+        lr: float = cast(float, self.hparams.learning_rate)
+        return torch.optim.Adam(self.parameters(), lr=lr)
 
 
 print('LSTM model class defined')
