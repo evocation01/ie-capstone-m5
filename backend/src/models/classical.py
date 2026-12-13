@@ -25,7 +25,7 @@ class ClassicalForecaster:
 
     def naive(self) -> pd.Series:
         """Forecast = Last observed value"""
-        last_val = self.history.iloc[-1]
+        last_val: float = self.history.iloc[-1]
         return pd.Series([last_val] * self.horizon)
 
     def moving_average(self, window: int = 28) -> pd.Series:
@@ -54,7 +54,7 @@ class ClassicalForecaster:
             # Fallback to simple mean if not enough data
             return self.moving_average(window)
 
-        wma = np.dot(recent_reversed.values, weights)
+        wma: float = float(np.dot(recent_reversed.values, weights))
         return pd.Series([wma] * self.horizon)
 
     def exponential_smoothing(self, alpha: float = 0.2) -> pd.Series:

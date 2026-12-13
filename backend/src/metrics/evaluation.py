@@ -5,20 +5,21 @@ RMSE-driven safety stock formulas used in the (Q, r) inventory simulation.
 """
 
 import numpy as np
+from numpy.typing import NDArray
 
 
-def rmse(forecast: np.ndarray, actual: np.ndarray) -> float:
+def rmse(forecast: NDArray[np.floating], actual: NDArray[np.floating]) -> float:
     """Root Mean Squared Error."""
-    f = np.asarray(forecast, dtype=float)
-    a = np.asarray(actual, dtype=float)
+    f = np.asarray(forecast, dtype=np.float64)
+    a = np.asarray(actual, dtype=np.float64)
     return float(np.sqrt(np.mean((f - a) ** 2)))
 
 
 def wrmsse(
-    forecast: np.ndarray,
-    actual: np.ndarray,
-    naive_forecast: np.ndarray | None = None,
-    weights: np.ndarray | None = None,
+    forecast: NDArray[np.floating],
+    actual: NDArray[np.floating],
+    naive_forecast: NDArray[np.floating] | None = None,
+    weights: NDArray[np.floating] | None = None,
 ) -> float:
     """WRMSSE-style scaled error (M5-style relative RMSE).
 
@@ -75,8 +76,8 @@ def wrmsse(
 
 
 def pinball_loss(
-    forecast: np.ndarray,
-    actual: np.ndarray,
+    forecast: NDArray[np.floating],
+    actual: NDArray[np.floating],
     quantile: float = 0.5,
 ) -> float:
     """Quantile (pinball) loss at the given quantile level.
