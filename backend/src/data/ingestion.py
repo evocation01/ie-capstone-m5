@@ -28,8 +28,8 @@ def load_and_melt_sales(
     # We select the id vars and all columns starting with 'd_'
     logger.info('Melting dataframe... this might take a moment.')
 
-    q_melted = q.melt(
-        id_vars=id_vars, value_name='sales', variable_name='d'
+    q_melted = q.unpivot(
+        index=id_vars, variable_name='d', value_name='sales'
     ).with_columns(
         [
             # Cast categorical columns to save massive amounts of RAM

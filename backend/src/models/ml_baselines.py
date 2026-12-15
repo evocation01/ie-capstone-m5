@@ -5,11 +5,11 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 from prophet import Prophet  # pyright: ignore[reportMissingTypeStubs]
-from sklearn.ensemble import RandomForestRegressor  # pyright: ignore[reportMissingTypeStubs]
-from xgboost import XGBRegressor  # pyright: ignore[reportMissingTypeStubs]
+from sklearn.ensemble import RandomForestRegressor
+from xgboost import XGBRegressor
 
 
-class _SklearnModel(Protocol):
+class _SklearnModel(Protocol):  # pyright: ignore[reportUnusedClass]
     """Protocol for sklearn-like models with fit/predict."""
 
     def fit(self, x_df: pd.DataFrame, y_series: pd.Series) -> None: ...
@@ -44,7 +44,7 @@ class SimpleMLForecaster:
 
         return df.dropna()
 
-    def _recursive_forecast(self, model):
+    def _recursive_forecast(self, model):  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
         """Forecasting step-by-step to handle lags of predicted values."""
         current_series = self.history.tolist()
         predictions: list[float] = []
@@ -65,7 +65,7 @@ class SimpleMLForecaster:
             }
 
             x_next = pd.DataFrame([row])
-            pred = model.predict(x_next)[0]
+            pred = model.predict(x_next)[0]  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
             pred = max(0, pred)  # pyright: ignore[reportUnknownArgumentType]
 
             predictions.append(pred)
@@ -85,7 +85,7 @@ class SimpleMLForecaster:
         model = XGBRegressor(
             n_estimators=100, learning_rate=0.1, max_depth=5, verbosity=0
         )
-        _ = model.fit(x, y)  # pyright: ignore[reportUnknownMemberType]
+        _ = model.fit(x, y)
 
         return self._recursive_forecast(model)  # pyright: ignore[reportUnknownMemberType]
 
@@ -130,7 +130,7 @@ class ProphetForecaster:
             _ = model.fit(self.df)  # pyright: ignore[reportUnknownMemberType]
 
             future = model.make_future_dataframe(periods=self.horizon)  # pyright: ignore[reportUnknownMemberType]
-            forecast = model.predict(future)  # pyright: ignore[reportUnknownMemberType]
+            forecast = model.predict(future)
 
             return forecast['yhat'].tail(self.horizon).reset_index(drop=True)
         except Exception:

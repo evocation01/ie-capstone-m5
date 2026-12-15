@@ -18,9 +18,9 @@ class RollingOriginResult(TypedDict):
 
 def rmse(forecast: NDArray[np.floating], actual: NDArray[np.floating]) -> float:
     """Root Mean Squared Error."""
-    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)  # pyright: ignore[reportAny]
-    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)  # pyright: ignore[reportAny]
-    result: float = float(np.sqrt(np.mean((f - a) ** 2)))
+    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)
+    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)
+    result: float = float(np.sqrt(np.mean((f - a) ** 2)))  # pyright: ignore[reportAny]
     return result
 
 
@@ -42,8 +42,8 @@ def wrmsse(
 
     Accepts 1D (single series) or 2D (items × timesteps) arrays.
     """
-    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)  # pyright: ignore[reportAny]
-    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)  # pyright: ignore[reportAny]
+    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)
+    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)
 
     # Ensure 2D: (items, timesteps)
     if f.ndim == 1:
@@ -53,13 +53,13 @@ def wrmsse(
     n_items = f.shape[0]
 
     rmse_model: NDArray[np.float64] = np.sqrt(np.mean((f - a) ** 2, axis=1))  # pyright: ignore[reportAny]
-    rmse_naive: NDArray[np.float64] = rmse_model.copy()  # pyright: ignore[reportAny]
+    rmse_naive: NDArray[np.float64] = rmse_model.copy()
 
     if naive_forecast is not None:
         nf: NDArray[np.float64] = np.asarray(naive_forecast, dtype=np.float64)
         if nf.ndim == 1:
             nf = nf.reshape(1, -1)
-        rmse_naive = np.sqrt(np.mean((nf - a) ** 2, axis=1))
+        rmse_naive = np.sqrt(np.mean((nf - a) ** 2, axis=1))  # pyright: ignore[reportAny]
 
     # scaled error per item: model error / naive error
     scaled: NDArray[np.float64] = np.full(n_items, np.nan, dtype=np.float64)
@@ -81,7 +81,7 @@ def wrmsse(
 
     numerator: float = float(np.sum(w[valid] * s[valid] ** 2))
     denominator: float = float(np.sum(w[valid]))
-    return float(np.sqrt(numerator / denominator))
+    return float(np.sqrt(numerator / denominator))  # pyright: ignore[reportAny]
 
 
 def pinball_loss(
@@ -94,9 +94,9 @@ def pinball_loss(
     Useful for evaluating probabilistic forecasts (e.g. DeepAR quantiles)
     alongside point RMSE. Loss = mean(max(q*(a-f), (q-1)*(a-f))).
     """
-    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)  # pyright: ignore[reportAny]
-    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)  # pyright: ignore[reportAny]
-    err: NDArray[np.float64] = a - f  # pyright: ignore[reportAny]
+    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)
+    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)
+    err: NDArray[np.float64] = a - f
     loss: NDArray[np.float64] = np.maximum(quantile * err, (quantile - 1) * err)
     return float(np.mean(loss))
 
@@ -107,7 +107,7 @@ def safety_stock(rmse: float, z_score: float = 1.645, lead_time: float = 1.0) ->
     SS = z * sigma_e * sqrt(L), where sigma_e ~ RMSE is the forecast-error
     standard deviation and z is the service-level factor (z=1.645 for 95%).
     """
-    result: float = float(z_score * rmse * np.sqrt(lead_time))
+    result: float = float(z_score * rmse * np.sqrt(lead_time))  # pyright: ignore[reportAny]
     return result
 
 
@@ -135,8 +135,8 @@ def rolling_origin_cv(
     Returns:
         Dict with 'mean_wrmsse', 'std_wrmsse', and per-split 'wrmsse_splits'
     """
-    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)  # pyright: ignore[reportAny]
-    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)  # pyright: ignore[reportAny]
+    f: NDArray[np.float64] = np.asarray(forecast, dtype=np.float64)
+    a: NDArray[np.float64] = np.asarray(actual, dtype=np.float64)
 
     if f.ndim == 1:
         f = f.reshape(1, -1)

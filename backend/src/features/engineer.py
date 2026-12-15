@@ -57,8 +57,8 @@ def create_lag_features(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def create_price_features(
-    df: pl.DataFrame, prices_df: pl.DataFrame | None = None
-) -> pl.DataFrame:  # pyright: ignore[reportUnusedParameter]
+    df: pl.DataFrame, _prices_df: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """
     Joins price data and calculates price momentum.
     Uses expanding mean per item to avoid look-ahead bias (future prices).

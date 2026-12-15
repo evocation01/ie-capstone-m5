@@ -1,19 +1,18 @@
 """Forecasting methods using untyped statistical libraries.
 
 Type-checking note: statsmodels and pmdarima lack type stubs.
-File-level ignores suppress untyped-library noise.
+Line-level ignores suppress untyped-library noise.
 """
-# pyright: ignoreFile[reportUnknownMemberType, reportUnknownVariableType, reportUnknownArgumentType, reportAttributeAccessIssue]
 
 import logging
 from typing import Final
 
 import numpy as np
 import pandas as pd
-import pmdarima as pm
-from statsmodels.tsa.arima.model import ARIMA
-from statsmodels.tsa.exponential_smoothing.ets import ETSModel
-from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
+import pmdarima as pm  # pyright: ignore[reportMissingTypeStubs]
+from statsmodels.tsa.arima.model import ARIMA  # pyright: ignore[reportMissingTypeStubs]
+from statsmodels.tsa.exponential_smoothing.ets import ETSModel  # pyright: ignore[reportMissingTypeStubs]
+from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing  # pyright: ignore[reportMissingTypeStubs]
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +31,7 @@ class ClassicalForecaster:
 
     def naive(self) -> pd.Series:
         """Forecast = Last observed value"""
-        last_val: float = self.history.iloc[-1]
+        last_val: float = self.history.iloc[-1]  # pyright: ignore[reportAny]
         return pd.Series([last_val] * self.horizon)
 
     def moving_average(self, window: int = 28) -> pd.Series:
@@ -61,16 +60,16 @@ class ClassicalForecaster:
             # Fallback to simple mean if not enough data
             return self.moving_average(window)
 
-        wma: float = float(np.dot(recent_reversed.values, weights))
+        wma: float = float(np.dot(recent_reversed.values, weights))  # pyright: ignore[reportAny, reportArgumentType]
         return pd.Series([wma] * self.horizon)
 
     def exponential_smoothing(self, alpha: float = 0.2) -> pd.Series:
         """Single Exponential Smoothing (SES)"""
         try:
-            model = SimpleExpSmoothing(
+            model = SimpleExpSmoothing(  # pyright: ignore[reportUnknownMemberType]
                 self.history, initialization_method='estimated'
             ).fit(smoothing_level=alpha, optimized=False)
-            return model.forecast(self.horizon)
+            return model.forecast(self.horizon)  # pyright: ignore[reportAny]
         except Exception as e:
             logger.exception(f'SES fit failed: {e}')
             return self.naive()
@@ -78,8 +77,8 @@ class ClassicalForecaster:
     def holt_linear(self) -> pd.Series:
         """Holt's Linear Trend method"""
         try:
-            model = ExponentialSmoothing(self.history, trend='add', seasonal=None).fit()
-            return model.forecast(self.horizon)
+            model = ExponentialSmoothing(self.history, trend='add', seasonal=None).fit()  # pyright: ignore[reportUnknownMemberType]
+            return model.forecast(self.horizon)  # pyright: ignore[reportAny]
         except Exception as e:
             logger.exception(f'Holt Linear fit failed: {e}')
             return self.naive()
@@ -91,13 +90,13 @@ class ClassicalForecaster:
             if len(self.history) < 2 * seasonal_periods:
                 return self.holt_linear()
 
-            model = ExponentialSmoothing(
+            model = ExponentialSmoothing(  # pyright: ignore[reportUnknownMemberType]
                 self.history,
                 trend='add',
                 seasonal='add',
                 seasonal_periods=seasonal_periods,
             ).fit()
-            return model.forecast(self.horizon)
+            return model.forecast(self.horizon)  # pyright: ignore[reportAny]
         except Exception as e:
             logger.exception(f'Holt-Winters fit failed: {e}')
             return self.holt_linear()
@@ -109,8 +108,8 @@ class ClassicalForecaster:
         In a real scenario, you'd use auto_arima to find the best order.
         """
         try:
-            model = ARIMA(self.history, order=order).fit()
-            return model.forecast(self.horizon)
+            model = ARIMA(self.history, order=order).fit()  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+            return model.forecast(self.horizon)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
         except Exception as e:
             logger.exception(f'ARIMA fit failed: {e}')
             return self.naive()
@@ -123,7 +122,7 @@ class ClassicalForecaster:
         try:
             # We use a seasonal=True with m=7 for weekly seasonality
             # stepwise=True makes it faster
-            model = pm.auto_arima(
+            model = pm.auto_arima(  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
                 self.history,
                 seasonal=True,
                 m=7,
@@ -133,8 +132,8 @@ class ClassicalForecaster:
                 max_p=3,
                 max_q=3,  # Limiting for speed in benchmark
             )
-            forecast = model.predict(n_periods=self.horizon)
-            return pd.Series(forecast)
+            forecast = model.predict(n_periods=self.horizon)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+            return pd.Series(forecast)  # pyright: ignore[reportUnknownArgumentType]
         except Exception as e:
             # Fallback to simple ARIMA if auto fails
             logger.exception(f'auto_arima failed: {e}')
@@ -148,14 +147,14 @@ class ClassicalForecaster:
         try:
             # We enforce positive data for ETS usually, but Additive is fine with 0s.
             # Seasonal periods = 7 for weekly data
-            model = ETSModel(
+            model = ETSModel(  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
                 self.history.astype(float),
                 error='add',
                 trend='add',
                 seasonal='add',
                 seasonal_periods=7,
             ).fit(disp=False)
-            return model.forecast(self.horizon)
+            return model.forecast(self.horizon)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType, reportAttributeAccessIssue]
         except Exception as e:
             # Fallback to Holt-Winters or Naive
             logger.exception(f'ETS fit failed: {e}')
