@@ -7,7 +7,7 @@ import { Settings2, AlertTriangle, ArrowRightLeft, BookOpen } from 'lucide-react
 import InfoTooltip from '@/components/InfoTooltip';
 
 const models = [
-  { name: 'LightGBM', rmse: 2.10, color: '#3b82f6' },
+  { name: 'LightGBM', rmse: 1.96, color: '#3b82f6' },
   { name: 'DeepAR', rmse: 3.25, color: '#8b5cf6' },
   { name: 'LSTM', rmse: 3.58, color: '#f43f5e' }
 ];

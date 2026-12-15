@@ -20,6 +20,7 @@ interface SummaryItem {
 export default function BenchmarkPage() {
   const [summary, setSummary] = useState<SummaryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [maxSavings, setMaxSavings] = useState(0);
 
   useEffect(() => {
     fetch('/data/summary.json')
@@ -29,6 +30,16 @@ export default function BenchmarkPage() {
         const sorted = [...data].sort((a, b) => a.RMSE - b.RMSE);
         setSummary(sorted);
         setLoading(false);
+        // Compute max savings vs Naive (using for-loop to avoid TS implicit-any on .map/.find)
+        let maxSavings = 0;
+        const naive = data.find((m: { Model: string; Total_Cost: number }) => m.Model === 'Naive');
+        if (naive) {
+          for (const m of data) {
+            const s = ((naive.Total_Cost - m.Total_Cost) / naive.Total_Cost) * 100;
+            if (s > maxSavings) maxSavings = s;
+          }
+        }
+        setMaxSavings(maxSavings);
       })
       .catch(err => {
         console.error(err);
@@ -73,7 +84,7 @@ export default function BenchmarkPage() {
               <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-gradient-to-br from-emerald-200 to-green-400 rounded-full blur-2xl opacity-50 group-hover:opacity-70 transition-opacity" />
               <Zap className="w-8 h-8 text-emerald-500 mb-4 relative z-10" />
               <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider relative z-10">Max Cost Reduction</h3>
-              <p className="text-3xl font-extrabold text-slate-900 mt-1 relative z-10">19.5%</p>
+              <p className="text-3xl font-extrabold text-slate-900 mt-1 relative z-10">{maxSavings.toFixed(1)}%</p>
               <p className="text-sm font-medium text-slate-600 mt-2 relative z-10">Savings vs Naive Baseline</p>
             </div>
 

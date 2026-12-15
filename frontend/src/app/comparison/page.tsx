@@ -69,7 +69,7 @@ export default function ComparisonPage() {
                   <ul className="space-y-2 text-sm text-slate-700">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                      <span className="font-semibold text-slate-900">Current Champion (19.5% savings).</span>
+                      <span className="font-semibold text-slate-900">Current Champion (LightGBM, 26.1% savings).</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
