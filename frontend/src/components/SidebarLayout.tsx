@@ -9,7 +9,8 @@ import {
   Settings,
   Target,
   Home,
-  BookOpen
+  BookOpen,
+  LayoutGrid
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ interface SidebarLayoutProps {
 }
 
 const navigation = [
+  { name: 'Project Walkthrough', href: '/walkthrough', icon: LayoutGrid },
   { name: 'Dashboard', href: '/', icon: Home },
   { name: 'Sensitivity Analysis', href: '/sensitivity', icon: Settings },
   { name: 'Benchmark Results', href: '/benchmark', icon: BarChart3 },
