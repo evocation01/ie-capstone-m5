@@ -23,7 +23,7 @@ webServer: {
 | | Benchmark | heading, table data, RMSE leaderboard |
 | | Sensitivity | heading, Cost Parameters, Cost Trade-off Curve |
 | | Comparison | heading, Tier 1 Classical / Tier 2 ML / Tier 3 Deep Learning |
-| | About | heading "Executive Summary", 19.5% Cost Reduction text |
+| | About | heading "Executive Summary", 26.1% Cost Reduction text |
 
 ## Running Tests
 

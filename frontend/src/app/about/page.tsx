@@ -103,7 +103,7 @@ export default function AboutPage() {
             <div className="space-y-4">
               <div className="flex gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                <p className="text-slate-600"><strong className="text-slate-900">19.5% Cost Reduction:</strong> The LightGBM champion model successfully reduced simulated inventory costs by 19.5% compared to the Naive baseline.</p>
+                <p className="text-slate-600"><strong className="text-slate-900">19.5% Cost Reduction:</strong> The LightGBM champion model successfully reduced simulated inventory costs by 26.1% compared to the Naive baseline.</p>
               </div>
               <div className="flex gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />

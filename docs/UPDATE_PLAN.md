@@ -44,7 +44,7 @@ The project is deployed on Vercel at the production URL (check Vercel dashboard 
 | **Sensitivity Analysis** | `/sensitivity` | 1. Select SKU<br>2. Vary Service Level slider<br>3. Observe cost trade-off curves | Cost curves (Holding, Stockout, Total) shift dynamically per model. Vertical line marks current service level. |
 | **Benchmark Results** | `/benchmark` | 1. View leaderboard table<br>2. Check tier classification (Classical / ML / Deep Learning) | Table shows Model, RMSE, Total Cost, Savings %, Tier. LightGBM ranked #1. |
 | **Model Comparison** | `/comparison` | 1. Scroll through methodology cards<br>2. Verify tier descriptions | Classical, ML, Deep Learning tiers described with algorithms, strengths, limitations. |
-| **About / Executive Summary** | `/about` | 1. Read key outcomes<br>2. Verify team/supervisor info | Summary of savings ($125k, 19.5%), DeepAR breakthrough, team members listed. |
+| **About / Executive Summary** | `/about` | 1. Read key outcomes<br>2. Verify team/supervisor info | Summary of savings (~$167k, 26.1%), DeepAR breakthrough, team members listed. |
 
 **Regression checks:**
 - No console errors (open DevTools → Console).

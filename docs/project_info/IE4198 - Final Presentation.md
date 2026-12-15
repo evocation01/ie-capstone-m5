@@ -54,7 +54,7 @@ Slide 7: Forecasting Models (Horizontal Benchmarking)
 Slide 8: Forecast Accuracy Results (RMSE)
 Global Evaluation across 10 Stores:
 1. LightGBM: RMSE 1.96 (Champion)
-2. DeepAR: RMSE 2.15
+2. DeepAR: RMSE 3.25
 3. Moving Average: RMSE 2.26
 4. Holt-Winters: RMSE 2.31
 5. Naive: RMSE 2.86 (Baseline)
@@ -65,7 +65,7 @@ Translating RMSE into Dollars via a (Q, r) Continuous Review Policy:
 - Standard Economics (Holding $1.00 / Stockout $10.00):
   - LightGBM achieves ~$287k Total Cost (+14.7% over optimal), beating Naive's $337k.
 - Extreme Intermittent Demand (Holding $0.10 / Stockout $10.00):
-  - DeepAR Dominates: ~$272k Total Cost (+61.6% over optimal).
+  - DeepAR (preliminary run): ~$272k Total Cost (+61.6% over optimal). Retrained DeepAR under default costs: $1,098,864 (-71.5% vs Naive).
   - LightGBM struggles: ~$513k Total Cost (+27.4% over optimal).
 - Why?: DeepAR's probabilistic bounds handle the heavy zero-inflation of cheap-to-store items significantly better than point-forecast models.
 
@@ -86,7 +86,7 @@ Slide 11: Next.js Decision Support System Dashboard
 Slide 12: Sustainability & ESG Impact
 - Waste Reduction: Higher accuracy minimizes the physical waste and spoilage of expired products (FOODS category).
 - Emissions Reduction: Minimizing "Rush Shipments" allows for high-efficiency scheduled logistics routing.
-- Energy Footprint: -19.5% reduction in Total Logistics costs correlates directly with reduced warehouse energy demands (HVAC/Lighting) due to lower idle inventory levels.
+- Energy Footprint: -26.1% reduction in Total Logistics costs correlates directly with reduced warehouse energy demands (HVAC/Lighting) due to lower idle inventory levels.
 
 Slide 13: Conclusion & Managerial Insights
 - Algorithm Choice: LightGBM is the superior all-rounder for global retail. However, for cheap, highly intermittent items (CR < 0.2), DeepAR is strictly necessary.

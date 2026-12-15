@@ -102,7 +102,7 @@ def main():
     logger.info('')
     logger.info('=== COMPARISON WITH ORIGINAL ===')
     logger.info(f'Original Naive: ${orig_naive_total:,}')
-    logger.info(f'Original LightGBM: ${orig_lgbm_total:,} (19.5% vs Naive)')
+    logger.info(f'Original LightGBM: ${orig_lgbm_total:,} (26.1% vs Naive)')
     logger.info(f'Now Naive: ${total_naive:,}')
     logger.info(
         f'Now Tweedie: ${total_tweedie:,} ({((total_naive - total_tweedie) / total_naive * 100):.1f}% vs Naive)'

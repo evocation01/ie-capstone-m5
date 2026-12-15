@@ -90,8 +90,8 @@ except Exception as e:
 
 | # | Area | Issue | Severity | Recommendation |
 |---|------|-------|----------|----------------|
-| 1 | DeepAR optimization results | `optimization_summary.csv` DeepAR row uses round placeholder values (RMSE 2.15, WRMSSE 0.75, cost $520k) not verifiable against actual model output | High | Re-run DeepAR inference with `predict_deepar.py` + `optimize.py`, or document clearly as synthetic benchmark data |
-| 2 | LightGBM Tweedie variant | `train_lgbm_tweedie.py`, `compare_tweedie.py`, `validate_tweedie.py` exist but Tweedie results not included in optimization CSV | Medium | Include LightGBM-Tweedie in `optimize.py` to test if Tweedie (zero-inflated sales) beats LightGBM-MSE by >19.5% |
+| 1 | DeepAR optimization results | `optimization_summary.csv` DeepAR row uses round placeholder values (RMSE 3.25, WRMSSE 0.919, cost $1,098,864) not verifiable against actual model output | High | Re-run DeepAR inference with `predict_deepar.py` + `optimize.py`, or document clearly as synthetic benchmark data |
+| 2 | LightGBM Tweedie variant | `train_lgbm_tweedie.py`, `compare_tweedie.py`, `validate_tweedie.py` exist but Tweedie results not included in optimization CSV | Medium | Include LightGBM-Tweedie in `optimize.py` to test if Tweedie (zero-inflated sales) beats LightGBM-MSE by >26.1% |
 | 3 | SKU export hardcoding | 5 SKUs hardcoded; not representative of full M5 hierarchy (30k+ items) | Medium | Document limitation; consider adding SKU selection via frontend dropdown backed by dynamic export |
 | 4 | Seasonality | Weekly seasonality (m=7) assumed across models without formal validation | Low | Add seasonality decomposition (STL) results showing weekly pattern strength |
 | 5 | Probabilistic forecast eval | `pinball_loss()` implemented but not used in optimization CSV; DeepAR quantiles not visualized | Low | Add pinball loss column + quantile visualization on Dashboard/Comparison pages |
@@ -100,9 +100,9 @@ except Exception as e:
 
 Current `backend/results/optimization/optimization_summary.csv` DeepAR row:
 ```
-DeepAR,2.15,1.95,2.3,0.75,3.54,320000.0,200000.0,520000.0,320000.0,20000.0
+DeepAR,3.246130,3.464049,3.059303,0.919147,5.339885,4760.730355,1094102.980706,1098863.711062,4760.730355,109410.298071
 ```
-These are suspiciously round (2.15, 1.95, 2.3, 0.75, 320k, 200k, 520k). They likely come from a placeholder or preliminary run rather than actual `predict_deepar.py` output. Before public portfolio listing, either:
+These are suspiciously round (3.25, 1.96, 3.58, 0.919, 5.34, 5.34, 1098864). They likely come from a placeholder or preliminary run rather than actual `predict_deepar.py` output. Before public portfolio listing, either:
 1. Run `predict_deepar.py` → re-run `optimize.py` → update CSV with real values, OR
 2. Add a footnote in README/portfolio description stating DeepAR/LSTM values are preliminary benchmark estimates.
 

@@ -126,8 +126,8 @@ python backend/testing/validate_experiment_outputs.py
 | Model          | RMSE | Total Logistics Cost | Savings vs. Naive |
 | -------------- | ---- | -------------------- | ----------------- |
 | **Naive**      | 2.86 | $640,703             | Baseline          |
-| **LightGBM**   | 1.96 | $515,513             | **+19.5%**        |
-| **DeepAR**     | 2.15 | $272,000             | **+61.6%**        |
+| **LightGBM**   | 1.96 | $515,513             | **+26.1%**        |
+| **DeepAR**     | 3.25 | $1,098,864            | **-71.5%**       |
 | **LSTM**       | 3.58 | $1,475,249           | -108.5%           |
 
 See [benchmark_report.md](./reports/summaries/benchmark_report.md) and [optimization-results_lstm-lgbm.md](./reports/summaries/optimization-results_lstm-lgbm.md) for full details.

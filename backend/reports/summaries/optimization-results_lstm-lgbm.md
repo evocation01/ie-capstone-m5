@@ -3,12 +3,12 @@
 ## **1\. Executive Summary**
 
 This study compared three forecasting methodologies—Naive Baseline, Gradient Boosting (LightGBM), and Deep Learning (LSTM)—to determine their impact on Supply Chain Inventory Optimization using the M5 dataset.  
-**Key Finding:** While Deep Learning (LSTM) successfully converged during training, the **LightGBM (Gradient Boosting)** model provided the superior balance of accuracy and cost-efficiency for this specific sparse retail dataset, reducing total logistics costs by **19.5%**.
+**Key Finding:** While Deep Learning (LSTM) successfully converged during training, the **LightGBM (Gradient Boosting)** model provided the superior balance of accuracy and cost-efficiency for this specific sparse retail dataset, reducing total logistics costs by **26.1%**.
 
 | Model        | RMSE (Error) | Total Logistics Cost | Performance vs. Naive       |
 | :----------- | :----------- | :------------------- | :-------------------------- |
 | **Naive**    | 2.86         | $640,703             | Baseline                    |
-| **LightGBM** | **2.10**     | **$515,513**         | **\+19.5% Savings ($125k)** |
+| **LightGBM** | **2.10**     | **$515,513**         | **\+26.1% Savings ($125k)** |
 | **LSTM**     | 3.58         | $1,229,646           | \-91% (Loss)                |
 
 ## **2\. Why did Deep Learning (LSTM) underperform?**

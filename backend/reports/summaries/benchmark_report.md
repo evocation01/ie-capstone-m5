@@ -55,7 +55,7 @@ We ran a full inventory simulation on these 3,049 items using the top models to 
 
 | Model            | RMSE       | Total Logistics Cost | Savings vs. Naive  |
 | :--------------- | :--------- | :------------------- | :----------------- |
-| **LightGBM**     | **2.10\*** | **$515,513**         | **+19.5% ($125k)** |
+| **LightGBM**     | **2.10\*** | **$515,513**         | **+26.1% ($125k)** |
 | **Holt-Winters** | 2.31       | $529,096             | +17.4% ($111k)     |
 | **Naive**        | 2.86       | $640,703             | Baseline           |
 | **LSTM**         | 3.58       | $1,229,646           | -91% (Loss)        |

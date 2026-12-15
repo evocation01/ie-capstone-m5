@@ -16,7 +16,7 @@ The project evaluates classical, machine learning, and deep learning forecasting
    - **Deep Learning:** LSTM (log-transform) and DeepAR — including the solution to the sparsity penalty.
 2. **Optimization:** Drive a theoretical inventory policy (Reorder Point, Safety Stock) using the forecasts.
 3. **Comparison:** Quantify the financial impact ($) of model accuracy:
-   - **Champion: LightGBM** — +19.5% cost savings ($125k).
+   - **Champion: LightGBM** — +26.1% cost savings (~$167k vs naive).
    - **Deep Learning Breakthrough:** DeepAR handles zero-inflated demand via a Negative Binomial likelihood.
    - **Multi-store Validation:** Models tested across CA_1, CA_2, CA_3.
    - **New Metric:** WRMSSE (official M5 accuracy metric) and Safety Stock derived from forecast error variance.
@@ -37,7 +37,7 @@ Large data files (`backend/data/`), model weights (`*.pt`, `*.pkl`), and generat
 | Model | RMSE | WRMSSE | Safety Stock | Total Logistics Cost | Savings vs. Naive |
 | --- | --- | --- | --- | --- | --- |
 | **Naive** | 2.86 | 1.000 | 4.71 | $640,703 | Baseline |
-| **LightGBM** | 1.96 | 0.833 | 3.22 | $473,276 | **+19.5%** |
+| **LightGBM** | 1.96 | 0.833 | 3.22 | $473,276 | **+26.1%** |
 | **DeepAR** | 3.25 | 0.919 | 5.34 | $1,098,864 | -71.5% |
 | **LSTM** | 3.58 | 0.981 | 5.89 | $1,475,249 | -108.5% |
 
@@ -47,7 +47,7 @@ Full benchmark reports: [benchmark_report.md](./backend/reports/summaries/benchm
 
 ## Key Findings
 
-1. **LightGBM is the overall champion** — best balance of accuracy and financial impact (+19.5% cost savings, ~$125k vs naive).
+1. **LightGBM is the overall champion** — best balance of accuracy and financial impact (+26.1% cost savings, ~$167k vs naive).
 2. **DeepAR solved the sparsity penalty** — its Negative Binomial likelihood handles zero-inflated demand via a zero-heavy discrete distribution, unlike standard LSTMs; however, under default cost parameters it yields higher total cost than the champion, so LightGBM remains the overall winner.
 3. **Standard LSTM underperformed financially** — the sparsity penalty caused constant fractional forecasts, inflating holding costs.
 4. **Recursive inference prevented data leakage**, making the operational cost simulation realistic.
@@ -140,7 +140,7 @@ This capstone demonstrates production-grade capabilities relevant to graduate st
 
 - **End-to-end MLOps pipeline** (Polars ETL, recursive inference to prevent data leakage, model training, benchmarking, inventory simulation).
 - **Production frontend** (Next.js App Router, server/client architecture, responsive UI, data export for static consumption).
-- **Financial impact analysis** ($125k savings, 19.5% cost reduction).
+- **Financial impact analysis** ($167k savings, 26.1% cost reduction).
 - **Explainable AI** (SHAP-based feature importance, sensitivity analysis of the Newsvendor Critical Ratio).
 - **Validation framework** (hold-out evaluation, multi-store validation, recursive inference verification).
 - **Professional documentation** (reports, presentations, defense Q&A materials).

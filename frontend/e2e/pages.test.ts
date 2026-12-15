@@ -59,6 +59,6 @@ test('About page loads', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Executive Summary' })).toBeVisible()
 
   // Check key content
-  await expect(page.getByText(/19.5% Cost Reduction/)).toBeVisible()
+  await expect(page.getByText(/26.1% Cost Reduction/)).toBeVisible()
   await expect(page.getByText('The Sparsity Penalty Discovery:')).toBeVisible()
 })

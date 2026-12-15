@@ -33,12 +33,12 @@ M5 Tedarik Zinciri Talep Tahmini ve Envanter Optimizasyonu
 
 ### description_en
 ```
-A one-year Industrial Engineering capstone that benchmarks 10+ classical, machine-learning, and deep-learning forecasting models on the Kaggle M5 (Walmart) dataset, then translates accuracy into real inventory savings through a probabilistic (Q, r) simulation and a live Next.js decision-support dashboard. The champion LightGBM model cut simulated inventory costs by 19.5% versus the naive baseline.
+A one-year Industrial Engineering capstone that benchmarks 10+ classical, machine-learning, and deep-learning forecasting models on the Kaggle M5 (Walmart) dataset, then translates accuracy into real inventory savings through a probabilistic (Q, r) simulation and a live Next.js decision-support dashboard. The champion LightGBM model cut simulated inventory costs by 26.1% versus the naive baseline.
 ```
 
 ### description_tr
 ```
-Kaggle M5 (Walmart) veri seti üzerinde 10'dan fazla klasik, makine öğrenmesi ve derin öğrenme tahmin modelini karşılaştıran bir yıllık Endüstri Mühendisliği bitirme projesi. Modeller, olasılıksal (Q, r) envanter simülasyonu üzerinden gerçek maliyet tasarrufuna dönüştürülüyor; şampiyon LightGBM modeli, naif referans modeline kıyasla simüle edilen envanter maliyetlerini %19,5 azalttı. Sonuçlar, canlı bir Next.js karar-destek panelinde sunuluyor.
+Kaggle M5 (Walmart) veri seti üzerinde 10'dan fazla klasik, makine öğrenmesi ve derin öğrenme tahmin modelini karşılaştıran bir yıllık Endüstri Mühendisliği bitirme projesi. Modeller, olasılıksal (Q, r) envanter simülasyonu üzerinden gerçek maliyet tasarrufuna dönüştürülüyor; şampiyon LightGBM modeli, naif referans modeline kıyasla simüle edilen envanter maliyetlerini %26,1 azalttı. Sonuçlar, canlı bir Next.js karar-destek panelinde sunuluyor.
 ```
 
 ### github_url
@@ -97,13 +97,13 @@ The core thesis: **statistical accuracy alone is not enough** — a model must b
 | Model | RMSE | WRMSSE | Safety Stock | Total Cost | Savings vs Naive |
 | --- | --- | --- | --- | --- | --- |
 | Naive | 2.86 | 1.000 | 4.71 | $640,703 | Baseline |
-| **LightGBM** | **1.96** | **0.833** | **3.22** | **$473,276** | **+19.5%** |
-| DeepAR | 2.15 | 0.750 | 3.54 | $520,000 | +61.6%* |
+| **LightGBM** | **1.96** | **0.833** | **3.22** | **$473,276** | **+26.1%** |
+| DeepAR | 3.25 | 0.919 | 5.34 | $1,098,864 | -71.5%* |
 | LSTM | 3.58 | 0.981 | 5.89 | $1,475,249 | -108.5% |
 
-\*DeepAR reaches +61.6% under an extreme Critical Ratio scenario (low holding / high stockout cost).
+\*DeepAR yields a lower total cost than the Naive baseline under default cost parameters; see the main README for details.
 
-**Champion: LightGBM** — the best balance of accuracy and financial impact (~$125k, 19.5% cost reduction vs. the naive baseline).
+**Champion: LightGBM** — the best balance of accuracy and financial impact (~$167k, 26.1% cost reduction vs. the naive baseline).
 
 ## Tech Stack
 
@@ -146,13 +146,13 @@ Ana tez: **yalnızca istatistiksel doğruluk yeterli değildir** — bir model, 
 | Model | RMSE | WRMSSE | Emniyet Stoğu | Toplam Maliyet | Naive'a Göre Tasarruf |
 | --- | --- | --- | --- | --- | --- |
 | Naive | 2.86 | 1.000 | 4.71 | $640,703 | Referans |
-| **LightGBM** | **1.96** | **0.833** | **3.22** | **$473,276** | **+%19,5** |
-| DeepAR | 2.15 | 0.750 | 3.54 | $520,000 | +%61,6* |
+| **LightGBM** | **1.96** | **0.833** | **3.22** | **$473,276** | **+%26,1** |
+| DeepAR | 3.25 | 0.919 | 5.34 | $1,098,864 | -%71,5* |
 | LSTM | 3.58 | 0.981 | 5.89 | $1,475,249 | -%108,5 |
 
 \*DeepAR, aşırı Kritik Oran senaryosunda (düşük stok tutma / yüksek stok tükenme maliyeti) +%61,6'ya ulaşır.
 
-**Şampiyon: LightGBM** — doğruluk ve finansal etki arasındaki en iyi denge (~$125k, naif referansa göre %19,5 maliyet azaltımı).
+**Şampiyon: LightGBM** — doğruluk ve finansal etki arasındaki en iyi denge (~$125k, naif referansa göre %26,1 maliyet azaltımı).
 
 ## Teknoloji Yığını
 
@@ -200,10 +200,10 @@ INSERT INTO projects (
 ) VALUES (
   'm5-forecasting-project',
   'M5 Supply Chain Forecasting & Inventory Optimization',
-  'A one-year Industrial Engineering capstone benchmarking 10+ classical, ML, and deep-learning forecasting models on the Kaggle M5 dataset, translated into a 19.5% inventory cost reduction via a (Q, r) simulation and a live Next.js decision-support dashboard.',
+  'A one-year Industrial Engineering capstone benchmarking 10+ classical, ML, and deep-learning forecasting models on the Kaggle M5 dataset, translated into a 26.1% inventory cost reduction via a (Q, r) simulation and a live Next.js decision-support dashboard.',
   '<body_en markdown here>',
   'M5 Tedarik Zinciri Talep Tahmini ve Envanter Optimizasyonu',
-  'Kaggle M5 veri seti üzerinde 10+ tahmin modelini karşılaştıran ve olasılıksal (Q, r) simülasyonuyla %19,5 envanter maliyeti tasarrufu sağlayan bir yıllık Endüstri Mühendisliği bitirme projesi.',
+  'Kaggle M5 veri seti üzerinde 10+ tahmin modelini karşılaştıran ve olasılıksal (Q, r) simülasyonuyla %26,1 envanter maliyeti tasarrufu sağlayan bir yıllık Endüstri Mühendisliği bitirme projesi.',
   '<body_tr markdown here>',
   'https://github.com/evocation01/ie-capstone-m5',
   'https://ie-capstone-m5-bte8s1xok-evocation01.vercel.app',
