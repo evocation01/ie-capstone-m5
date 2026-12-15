@@ -49,6 +49,14 @@ def main():
     df_pl = df_pl.fill_null(0).fill_nan(0)
     df = df_pl.to_pandas()
 
+    # Ensure target 'sales' is FLOAT (match training)
+    df['sales'] = df['sales'].astype(float)
+
+    # Filter out items with ZERO sales history (match training)
+    total_sales = df.groupby('id')['sales'].sum()
+    active_ids = total_sales[total_sales > 0].index
+    df = df[df['id'].isin(active_ids)].copy()
+
     cat_cols = [
         'item_id',
         'dept_id',
@@ -100,13 +108,12 @@ def main():
         static_categoricals=['item_id', 'dept_id', 'cat_id'],
         time_varying_known_categoricals=['event_name_1', 'event_type_1'],
         time_varying_known_reals=[
-            'time_idx',
             'sell_price',
             'price_momentum',
             'is_weekend',
         ],
         time_varying_unknown_reals=['sales'],
-        target_normalizer=GroupNormalizer(groups=['id'], transformation='softplus'),
+        target_normalizer=GroupNormalizer(groups=['id'], center=False),
         add_relative_time_idx=True,
         add_target_scales=True,
         add_encoder_length=True,
@@ -128,7 +135,10 @@ def main():
     best_deepar.to('cpu')
 
     raw_predictions = best_deepar.predict(
-        pred_dataloader, mode='prediction', return_x=True
+        pred_dataloader,
+        mode='prediction',
+        return_x=True,
+        trainer_kwargs={'accelerator': 'cpu', 'devices': 1},
     )
     preds = raw_predictions.output  # Shape: (Batch, 28)
     x = raw_predictions.x
@@ -145,7 +155,7 @@ def main():
     # PyTorch Forecasting decoders
     # The dataset object has the label encoders
     ids_encoded = x['groups']  # Shape: (Batch, 1) -> assuming 1 group 'id'
-    decoder = training.categorical_encoders['id']
+    decoder = pred_dataset.categorical_encoders['id']
     ids = decoder.inverse_transform(ids_encoded.squeeze())
 
     # Create DataFrame

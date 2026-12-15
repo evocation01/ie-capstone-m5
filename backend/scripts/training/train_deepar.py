@@ -4,11 +4,12 @@ from pathlib import Path
 
 import pandas as pd
 import polars as pl
-import pytorch_lightning as pl_lightning
+from lightning.pytorch import Trainer as pl_lightning_Trainer
+from lightning.pytorch import seed_everything
+from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_forecasting import DeepAR, TimeSeriesDataSet
 from pytorch_forecasting.data import GroupNormalizer
-from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
-from sklearn.preprocessing import RobustScaler
+from pytorch_forecasting.metrics import NegativeBinomialDistributionLoss
 
 # Add backend root to sys.path
 project_root = Path(__file__).resolve().parents[2]
@@ -30,6 +31,8 @@ def main():
     to properly model zero-inflated, intermittent retail demand.
     """
     logger.info('🚀 Starting DeepAR Training Pipeline...')
+
+    seed_everything(42)
 
     # 1. Load Data
     data_path = paths.PROCESSED_DATA_DIR / 'final_train.parquet'
@@ -105,14 +108,10 @@ def main():
             'is_weekend',
         ],
         time_varying_unknown_reals=['sales'],
-        scalers={
-            'sell_price': RobustScaler(),
-            'price_momentum': RobustScaler(),
-        },
-        # center=False is critical for NegativeBinomial
-        target_normalizer=GroupNormalizer(
-            groups=['id'], transformation='softplus', center=False
-        ),
+        scalers={},
+        # center=False required for NegativeBinomial; no transformation so inverse_softplus
+        # doesn't produce -inf for zero sales; target_scale stays positive
+        target_normalizer=GroupNormalizer(groups=['id'], center=False),
         add_relative_time_idx=True,
         add_target_scales=True,
         add_encoder_length=True,
@@ -122,7 +121,7 @@ def main():
         training, df, predict=True, stop_randomization=True
     )
 
-    batch_size = 64
+    batch_size = 256
     train_dataloader = training.to_dataloader(
         train=True, batch_size=batch_size, num_workers=0
     )
@@ -133,14 +132,14 @@ def main():
     # 3. Initialize Model
     logger.info('Initializing DeepAR Model...')
 
-    # Try with explicit negative_binomial likelihood for zero-inflated data
+    # NegativeBinomial likelihood for zero-inflated, intermittent demand
     net = DeepAR.from_dataset(
         training,
-        learning_rate=1e-3,
+        learning_rate=1e-5,
         hidden_size=32,
         rnn_layers=2,
         dropout=0.1,
-        likelihood='negative_binomial',
+        loss=NegativeBinomialDistributionLoss(),
     )
 
     logger.info(f'Model type: {type(net)}')
@@ -167,14 +166,15 @@ def main():
     accelerator = 'cpu'
     logger.info(f'Using accelerator: {accelerator} (Forced for stability)')
 
-    trainer = pl_lightning.Trainer(
-        max_epochs=15,
+    trainer = pl_lightning_Trainer(
+        max_epochs=5,
         accelerator=accelerator,
         devices=1,
         enable_model_summary=True,
         gradient_clip_val=0.1,
         callbacks=[checkpoint_callback, early_stop_callback],
-        limit_train_batches=1.0,
+        # CPU training on ~5.7M samples: subsample batches per epoch for feasible wall time
+        limit_train_batches=0.25,
     )
 
     trainer.fit(
