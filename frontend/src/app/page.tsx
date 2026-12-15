@@ -204,6 +204,105 @@ export default function DashboardPage() {
     <SidebarLayout>
       <div className="p-8">
         <div className="max-w-7xl mx-auto">
+          {/* PROJECT WALKTHROUGH — README-style overview */}
+          <section className="mb-12 animate-fade-in" style={{ animationDelay: '100ms' }}>
+            <div className="max-w-3xl mx-auto">
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 mb-4">ForecastIT: AI-Powered Inventory Intelligence</h2>
+              <p className="text-slate-500 mb-6 leading-relaxed">
+                Capstone project forecasting daily sales at the Item-Store level using the M5 Forecasting Dataset (Walmart hierarchical sales data). Three model tiers were evaluated on 3,049 high-volume SKUs: Classical (ARIMA/Holt‑Winters), Machine Learning (LightGBM/XGBoost), and Deep Learning (LSTM/DeepAR).
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200">
+                  <div className="text-3xl font-bold text-slate-900">3,049</div>
+                  <div className="text-sm text-slate-500">CA_1 SKUs</div>
+                </div>
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200">
+                  <div className="text-3xl font-bold text-slate-900">+26.1%</div>
+                  <div className="text-sm text-slate-500">LightGBM cost savings vs. Naive</div>
+                </div>
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200">
+                  <div className="text-3xl font-bold text-slate-900">-71.5%</div>
+                  <div className="text-sm text-slate-500">DeepAR under default costs</div>
+                </div>
+              </div>
+              <p className="text-slate-500 text-sm mb-8">
+                Three model tiers were evaluated on the M5 dataset: Classical models failed on intermittent demand, LightGBM achieved the lowest RMSE and best financial outcome, and DeepAR (Negative Binomial likelihood) solved the &quot;sparsity penalty&quot; where standard LSTMs predict constant fractional values that inflate holding costs in inventory simulation.
+              </p>
+              <a
+                href="/comparison"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-600 hover:bg-slate-500 text-white rounded-xl font-medium text-sm transition-colors"
+              >
+                View Model Comparison →
+              </a>
+            </div>
+          </section>
+
+          {/* Executive Summary */}
+          <section className="mb-10 animate-fade-in" style={{ animationDelay: '200ms' }}>
+            <div className="max-w-2xl mx-auto">
+              <h3 className="text-2xl font-bold text-slate-900 mb-3">The Business Problem</h3>
+              <p className="text-slate-500 leading-relaxed">
+                In large‑scale retail, accurately forecasting sparse, zero‑inflated daily sales at the Item‑Store level is notoriously difficult. Forecast errors manifest as two financial risks: over‑forecasting incurs high holding costs for excess inventory, while under‑forecasting loses sales and triggers severe stockout penalties.
+              </p>
+              <p className="text-slate-500 leading-relaxed">
+                The project goal was to evaluate forecasting models not just on mathematical error (RMSE), but on their bottom‑line financial impact through a simulated (Q, r) inventory environment over a 28‑day horizon with cost parameters holding $1/unit, stockout $10/unit.
+              </p>
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="glass-panel p-4 rounded-xl border border-slate-200">
+                  <p className="text-sm text-slate-500">Classical</p>
+                  <p className="text-slate-700 font-medium">ARIMA / Holt‑Winters</p>
+                  <p className="text-slate-400 text-xs">Failed on sparse data; severely penalized by stockouts.</p>
+                </div>
+                <div className="glass-panel p-4 rounded-xl border border-slate-200">
+                  <p className="text-sm text-slate-500">LightGBM</p>
+                  <p className="text-slate-700 font-medium">Champion model</p>
+                  <p className="text-slate-400 text-xs">26.1% cost reduction vs. Naive; lowest RMSE globally.</p>
+                </div>
+                <div className="glass-panel p-4 rounded-xl border border-slate-200">
+                  <p className="text-sm text-slate-500">DeepAR</p>
+                  <p className="text-slate-700 font-medium">Phase II solution</p>
+                  <p className="text-slate-400 text-xs">Negative Binomial likelihood outputs zero‑heavy intermittent demand; under default costs yields $1,098,864 total cost (‑71.5% vs. Naive).</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Model Tiers and Key Findings */}
+          <section className="mb-10 animate-fade-in" style={{ animationDelay: '300ms' }}>
+            <div className="max-w-2xl mx-auto">
+              <h3 className="text-2xl font-bold text-slate-900 mb-4">The Modeling Journey</h3>
+              <p className="text-slate-500 leading-relaxed mb-6">
+                Ten-plus models were evaluated across three architectural tiers, each measured by RMSE and by simulated (Q, r) total cost under default cost parameters (holding $1/unit, stockout $10/unit).
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200">
+                  <h4 className="text-lg font-bold text-slate-900 mb-2">Tier 1: Classical</h4>
+                  <p className="text-sm text-slate-600">ARIMA, Holt‑Winters</p>
+                  <p className="text-slate-400 text-xs mt-2">Cannot capture cross‑series relationships; failed entirely on intermittent (zero‑inflated) demand.</p>
+                  <div className="mt-3 flex items-center gap-1 text-red-500 text-xs font-semibold">✗ Underperformed</div>
+                </div>
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200">
+                  <h4 className="text-lg font-bold text-slate-900 mb-2">Tier 2: Machine Learning</h4>
+                  <p className="text-sm text-slate-600">LightGBM, XGBoost</p>
+                  <p className="text-slate-400 text-xs mt-2">Global models using lag and rolling‑mean features; learned across all items simultaneously.</p>
+                  <div className="mt-3 flex items-center gap-1 text-emerald-600 text-xs font-semibold">✓ Best financial outcome (+26.1% vs. Naive)</div>
+                </div>
+                <div className="glass-panel p-5 rounded-2xl border border-slate-200">
+                  <h4 className="text-lg font-bold text-slate-900 mb-2">Tier 3: Deep Learning</h4>
+                  <p className="text-sm text-slate-600">LSTM, DeepAR</p>
+                  <p className="text-slate-400 text-xs mt-2">Sequence models; DeepAR with Negative Binomial likelihood outputs zero‑heavy demand distributions.</p>
+                  <div className="mt-3 flex items-center gap-1 text-amber-600 text-xs font-semibold">→ Phase II breakthrough</div>
+                </div>
+              </div>
+              <div className="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-5">
+                <h4 className="font-bold text-amber-800 mb-2">The &quot;Sparsity Penalty&quot; &amp; DeepAR</h4>
+                <p className="text-sm text-amber-700 leading-relaxed">
+                  Standard LSTMs optimize for MSE on intermittent data, so they predict a constant fractional quantity (e.g. 0.4 units/day). The inventory simulator then orders stock for those fractions across the full horizon, inflating holding costs. DeepAR&apos;s Negative Binomial likelihood produces zero‑heavy, intermittent forecasts that match the demand distribution.
+                </p>
+              </div>
+            </div>
+          </section>
+
           <header className="animate-fade-in flex flex-col md:flex-row md:items-start justify-between gap-4 mb-10">
             <div>
               <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">Decision Support System</h1>
