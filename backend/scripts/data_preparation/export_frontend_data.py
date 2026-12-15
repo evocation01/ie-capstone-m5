@@ -12,10 +12,12 @@ sys.path.append(str(project_root))
 from src.config import paths
 
 
-def select_top_skus(df_actual: pd.DataFrame, top_n: int = 5) -> list:
+def select_top_skus(df_actual: pd.DataFrame, top_n: int = 5, allowed_ids=None) -> list:
     """Dynamically select top-N SKUs by total sales volume."""
     all_d_cols = [c for c in df_actual.columns if c.startswith('d_')]
     sales = df_actual[all_d_cols].sum(axis=1)
+    if allowed_ids is not None:
+        sales = sales[sales.index.map(lambda i: df_actual.loc[i, 'id'] in allowed_ids)]
     top_idx = sales.nlargest(top_n).index
     return df_actual.loc[top_idx, 'id'].tolist()
 
@@ -32,7 +34,11 @@ def main():
     # 1. Load Ground Truth
     df_actual = pd.read_csv(paths.RAW_DATA_DIR / 'sales_train_validation.csv')
 
-    # 2. Get history (last 90 days before validation)
+    # 2. Load DeepAR IDs to ensure selected SKUs have DeepAR forecasts
+    df_deepar = pd.read_csv(paths.FORECASTS_DIR / 'forecast_deepar.csv')
+    deepar_ids = set(df_deepar['id'].unique())
+
+    # 3. Get history (last 90 days before validation)
     # Validation starts at d_1914, but our raw data ends at d_1913
     # The last 28 days (d_1886 to d_1913) are the validation actuals
     # History would be d_1796 to d_1885 (90 days)
@@ -40,8 +46,8 @@ def main():
     validation_cols = all_d_cols[-28:]
     history_cols = all_d_cols[-118:-28]  # 90 days of history + 28 validation
 
-    # Items to export - dynamically selected by total sales volume
-    top_ids = select_top_skus(df_actual, int(args.top_n))
+    # Items to export - dynamically selected by total sales volume, restricted to DeepAR ids
+    top_ids = select_top_skus(df_actual, int(args.top_n), allowed_ids=deepar_ids)
 
     data = {}
 
