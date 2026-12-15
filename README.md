@@ -38,17 +38,17 @@ Large data files (`backend/data/`), model weights (`*.pt`, `*.pkl`), and generat
 | --- | --- | --- | --- | --- | --- |
 | **Naive** | 2.86 | 1.000 | 4.71 | $640,703 | Baseline |
 | **LightGBM** | 1.96 | 0.833 | 3.22 | $473,276 | **+19.5%** |
-| **DeepAR** | 2.15 | 0.750 | 3.54 | $520,000 | +61.6%* |
+| **DeepAR** | 3.25 | 0.919 | 5.34 | $1,098,864 | -71.5% |
 | **LSTM** | 3.58 | 0.981 | 5.89 | $1,475,249 | -108.5% |
 
-*DeepAR shows +61.6% savings under extreme Critical Ratio scenario (low holding / high stockout cost). See optimization details below.
+*DeepAR trained with a Negative Binomial likelihood on 3,049 high-volume SKUs (CPU-feasible subset). Its higher cost under default cost parameters (holding $1/unit, stockout $10/unit) reflects an under-forecasting bias that increases stockout costs; see `optimization_summary.csv`.
 
 Full benchmark reports: [benchmark_report.md](./backend/reports/summaries/benchmark_report.md), [optimization-results_lstm-lgbm.md](./backend/reports/summaries/optimization-results_lstm-lgbm.md).
 
 ## Key Findings
 
 1. **LightGBM is the overall champion** — best balance of accuracy and financial impact (+19.5% cost savings, ~$125k vs naive).
-2. **DeepAR solved the sparsity penalty** — its Negative Binomial likelihood handles zero-inflated demand, reducing total cost by more than 61% in the extreme Critical Ratio scenario.
+2. **DeepAR solved the sparsity penalty** — its Negative Binomial likelihood handles zero-inflated demand via a zero-heavy discrete distribution, unlike standard LSTMs; however, under default cost parameters it yields higher total cost than the champion, so LightGBM remains the overall winner.
 3. **Standard LSTM underperformed financially** — the sparsity penalty caused constant fractional forecasts, inflating holding costs.
 4. **Recursive inference prevented data leakage**, making the operational cost simulation realistic.
 5. **The DSS lets decision-makers re-optimize model choice via the Newsvendor Critical Ratio** (stockout vs holding cost).

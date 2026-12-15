@@ -8,7 +8,7 @@ import InfoTooltip from '@/components/InfoTooltip';
 
 const models = [
   { name: 'LightGBM', rmse: 2.10, color: '#3b82f6' },
-  { name: 'DeepAR', rmse: 2.15, color: '#8b5cf6' },
+  { name: 'DeepAR', rmse: 3.25, color: '#8b5cf6' },
   { name: 'LSTM', rmse: 3.58, color: '#f43f5e' }
 ];
 
